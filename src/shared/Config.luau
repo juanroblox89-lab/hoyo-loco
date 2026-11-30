@@ -64,4 +64,11 @@ Config.RafagaRadio = 22
 Config.RafagaFuerza = 45
 Config.CongelarDuracion = 3
 
+-- Carrito de golf (lobby)
+Config.CarritoVelocidad = 34
+Config.CarritoAceleracion = 30 -- studs/s por segundo
+Config.CarritoFreno = 40
+Config.CarritoGiro = 2.4 -- rad/s a toda velocidad
+Config.CarritoAtropello = 14 -- más rápido que esto tumba a quien atropella
+
 return Config
