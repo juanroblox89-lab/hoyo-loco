@@ -28,6 +28,7 @@ Con Rojo instalado (`rokit install`): `rojo serve` para sincronizar con Studio o
 - [x] Control: mantener para cargar, soltar para tirar (mouse, toque y mando), flecha de dirección y trayectoria punteada mientras cargas; Shift para correr
 - [x] 3 hoyos grises de prueba (se crean solos si `Workspace.Hoyos` está vacío)
 - [x] Físicas de muñeco de trapo (ragdoll): la bola rápida tumba, E empuja, R te tiras, caída fuerte te tumba; funciona con avatar clásico y con articulaciones nuevas
+- [x] Lobby con sala de entrenamiento: 3 muñecos con física (empujar, tirarles la bola), hoyo de práctica con bola propia mientras se espera la ronda (25 s); al terminar el podio vuelves al lobby
 - [ ] Carrito
 - [x] Cajas de objetos: 4 por hoyo, giran; al tocarlas recibes Imán (guía tu bola a la copa), Humo (nube que tapa), Ráfaga (empuja bolas y tumba a los cercanos) o Congelar (la bola rival más cercana queda en hielo 3 s). Q o botón para usar
 - [ ] Arte final (rama `arte`)
