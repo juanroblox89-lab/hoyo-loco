@@ -39,4 +39,16 @@ Config.ColoresBola = {
 	Color3.fromRGB(90, 160, 255),
 }
 
+-- Ragdoll (físicas graciosas)
+Config.RagdollBolaVelocidad = 22 -- una bola más rápida que esto tumba a quien golpea
+Config.RagdollBolaDuracion = 1.6
+Config.RagdollBolaFuerza = 55
+Config.EmpujeAlcance = 6 -- studs hacia adelante
+Config.EmpujeFuerza = 60
+Config.EmpujeDuracion = 1.8
+Config.EmpujeEspera = 2 -- segundos entre empujones
+Config.TirarseDuracion = 1.5
+Config.TirarseEspera = 3
+Config.CaidaVelocidad = 70 -- caer más rápido que esto te tumba al aterrizar
+
 return Config

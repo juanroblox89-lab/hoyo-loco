@@ -3,6 +3,8 @@ return {
 	CarpetaRemotos = "Remotos",
 	RemotoTirar = "Tirar",
 	RemotoEstado = "Estado",
+	RemotoEmpujar = "Empujar",
+	RemotoTirarse = "Tirarse",
 
 	CarpetaHoyos = "Hoyos", -- Workspace.Hoyos: un Model por hoyo, en orden por atributo "Orden"
 	CarpetaBolas = "Bolas", -- Workspace.Bolas
@@ -12,4 +14,6 @@ return {
 	-- Atributos en piezas del campo
 	AtributoAgua = "Agua", -- true: la bola vuelve al último lugar seguro
 	AtributoDueno = "Dueno", -- UserId del dueño de la bola
+	AtributoRagdoll = "Ragdoll", -- en el personaje: true mientras está tumbado
+	AtributoImpulso = "RagdollImpulso", -- Vector3 que el cliente aplica al caer
 }
