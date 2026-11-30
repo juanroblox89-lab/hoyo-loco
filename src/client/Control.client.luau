@@ -13,6 +13,7 @@ local remTirar = remotos:WaitForChild(Nombres.RemotoTirar) :: RemoteEvent
 local remEstado = remotos:WaitForChild(Nombres.RemotoEstado) :: RemoteEvent
 local remEmpujar = remotos:WaitForChild(Nombres.RemotoEmpujar) :: RemoteEvent
 local remTirarse = remotos:WaitForChild(Nombres.RemotoTirarse) :: RemoteEvent
+local remUsar = remotos:WaitForChild(Nombres.RemotoUsarObjeto) :: RemoteEvent
 
 local jugador = Players.LocalPlayer
 local camara = workspace.CurrentCamera
@@ -84,6 +85,29 @@ local botonTirarse = botonChico("TIRARSE", -140)
 botonEmpujar.Activated:Connect(function() remEmpujar:FireServer() end)
 botonTirarse.Activated:Connect(function() remTirarse:FireServer("manual") end)
 
+-- Objeto en mano (Q o botón USAR)
+local NOMBRE_OBJETO = { Iman = "Imán", Humo = "Humo", Rafaga = "Ráfaga", Congelar = "Congelar" }
+local objetoTxt = Instance.new("TextButton")
+objetoTxt.Size = UDim2.new(0, 170, 0, 40)
+objetoTxt.Position = UDim2.new(0, 16, 1, -120)
+objetoTxt.BackgroundColor3 = Color3.fromRGB(25, 25, 28)
+objetoTxt.BackgroundTransparency = 0.2
+objetoTxt.TextColor3 = Color3.fromRGB(255, 209, 72)
+objetoTxt.Font = Enum.Font.GothamBold
+objetoTxt.TextSize = 16
+objetoTxt.Visible = false
+objetoTxt.Parent = gui
+Instance.new("UICorner", objetoTxt).CornerRadius = UDim.new(0, 10)
+objetoTxt.Activated:Connect(function() remUsar:FireServer() end)
+local function mostrarObjeto()
+	local o = jugador:GetAttribute(Nombres.AtributoObjeto)
+	objetoTxt.Visible = o ~= nil
+	local tecla = if UserInputService.TouchEnabled then "tocar" else "Q"
+	objetoTxt.Text = if o then (NOMBRE_OBJETO[o] or o) .. "  ·  " .. tecla else ""
+end
+jugador:GetAttributeChangedSignal(Nombres.AtributoObjeto):Connect(mostrarObjeto)
+mostrarObjeto()
+
 -- Flecha de dirección
 local flecha = Instance.new("Part")
 flecha.Name = "FlechaTiro"
@@ -147,6 +171,8 @@ UserInputService.InputBegan:Connect(function(input, procesado)
 		remEmpujar:FireServer()
 	elseif input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY then
 		remTirarse:FireServer("manual")
+	elseif input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonB then
+		remUsar:FireServer()
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)
@@ -188,6 +214,10 @@ end
 
 remEstado.OnClientEvent:Connect(function(e)
 	if type(e) ~= "table" then return end
+	if e.fase == "Objeto" then
+		aviso(e.jugador .. " usó " .. (NOMBRE_OBJETO[e.objeto] or e.objeto))
+		return
+	end
 	if e.fase == "Llegada" then
 		aviso(string.format("%s llegó %dº en %d tiros (+%d)", e.jugador, e.puesto, e.tiros, e.puntos))
 	else
