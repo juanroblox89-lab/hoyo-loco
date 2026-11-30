@@ -51,4 +51,15 @@ Config.TirarseDuracion = 1.5
 Config.TirarseEspera = 3
 Config.CaidaVelocidad = 70 -- caer más rápido que esto te tumba al aterrizar
 
+-- Cajas de objetos
+Config.CajasPorHoyo = 4
+Config.CajaReaparece = 12 -- segundos hasta que sale otra caja si se recogió una
+Config.ImanDuracion = 3.5
+Config.ImanVelocidad = 16 -- velocidad máxima con la que el imán lleva la bola a la copa
+Config.HumoDuracion = 6
+Config.HumoRadio = 9
+Config.RafagaRadio = 22
+Config.RafagaFuerza = 45
+Config.CongelarDuracion = 3
+
 return Config

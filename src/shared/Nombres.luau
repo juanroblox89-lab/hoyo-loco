@@ -5,6 +5,9 @@ return {
 	RemotoEstado = "Estado",
 	RemotoEmpujar = "Empujar",
 	RemotoTirarse = "Tirarse",
+	RemotoUsarObjeto = "UsarObjeto",
+	CarpetaCajas = "Cajas", -- Workspace.Cajas
+	AtributoObjeto = "Objeto", -- en el jugador: Iman | Humo | Rafaga | Congelar | nil
 
 	CarpetaHoyos = "Hoyos", -- Workspace.Hoyos: un Model por hoyo, en orden por atributo "Orden"
 	CarpetaBolas = "Bolas", -- Workspace.Bolas

@@ -29,5 +29,5 @@ Con Rojo instalado (`rokit install`): `rojo serve` para sincronizar con Studio o
 - [x] 3 hoyos grises de prueba (se crean solos si `Workspace.Hoyos` está vacío)
 - [x] Físicas de muñeco de trapo (ragdoll): la bola rápida tumba, E empuja, R te tiras, caída fuerte te tumba; funciona con avatar clásico y con articulaciones nuevas
 - [ ] Carrito
-- [ ] Cajas de objetos (imán, humo, ráfaga, congelar)
+- [x] Cajas de objetos: 4 por hoyo, giran; al tocarlas recibes Imán (guía tu bola a la copa), Humo (nube que tapa), Ráfaga (empuja bolas y tumba a los cercanos) o Congelar (la bola rival más cercana queda en hielo 3 s). Q o botón para usar
 - [ ] Arte final (rama `arte`)

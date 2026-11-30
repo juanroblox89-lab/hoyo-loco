@@ -8,6 +8,7 @@ local Nombres = require(Compartido:WaitForChild("Nombres"))
 local Bolas = require(script.Parent:WaitForChild("Bolas"))
 local Greybox = require(script.Parent:WaitForChild("Greybox"))
 local Ragdoll = require(script.Parent:WaitForChild("Ragdoll"))
+local Objetos = require(script.Parent:WaitForChild("Objetos"))
 
 -- Remotos
 local remotos = ReplicatedStorage:FindFirstChild(Nombres.CarpetaRemotos) or Instance.new("Folder")
@@ -68,6 +69,14 @@ remTirarse.OnServerEvent:Connect(function(jugador, motivo, velocidad)
 	local raiz = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local frente = if raiz then raiz.CFrame.LookVector else Vector3.zero
 	Ragdoll.tumbar(char, Config.TirarseDuracion, Vector3.new(frente.X, 0, frente.Z) * 20 + Vector3.new(0, 12, 0))
+end)
+
+local remUsar = remoto(Nombres.RemotoUsarObjeto)
+remUsar.OnServerEvent:Connect(function(jugador)
+	local usado = Objetos.usar(jugador)
+	if usado then
+		remEstado:FireAllClients({ fase = "Objeto", jugador = jugador.DisplayName, objeto = usado })
+	end
 end)
 
 Players.PlayerRemoving:Connect(function(j)
@@ -137,6 +146,7 @@ local function jugarHoyo(n: number, total: number, hoyo: Model)
 		Bolas.crear(j, (tee.CFrame * CFrame.new(1, tee.Size.Y / 2, lado)).Position, copa)
 	end
 
+	Objetos.iniciarHoyo(hoyo)
 	local fin = workspace:GetServerTimeNow() + Config.DuracionHoyo
 	anunciar({ fase = "Jugando", hoyo = n, total = total, fin = fin })
 	while workspace:GetServerTimeNow() < fin and #llegaron < #jugadores do
@@ -145,6 +155,7 @@ local function jugarHoyo(n: number, total: number, hoyo: Model)
 	end
 	Bolas.alTerminar(function() end)
 	Bolas.quitarTodas()
+	Objetos.terminarHoyo()
 end
 
 local function tabla()
@@ -167,6 +178,7 @@ while true do
 	task.wait(Config.EsperaAntesDeRonda)
 
 	for _, j in Players:GetPlayers() do puntosDe(j).Value = 0 end
+	Objetos.limpiarJugadores()
 	local hoyos = hoyosOrdenados()
 	local total = math.min(Config.HoyosPorRonda, #hoyos)
 	for n = 1, total do
