@@ -11,6 +11,8 @@ local Nombres = require(Compartido:WaitForChild("Nombres"))
 local remotos = ReplicatedStorage:WaitForChild(Nombres.CarpetaRemotos)
 local remTirar = remotos:WaitForChild(Nombres.RemotoTirar) :: RemoteEvent
 local remEstado = remotos:WaitForChild(Nombres.RemotoEstado) :: RemoteEvent
+local remEmpujar = remotos:WaitForChild(Nombres.RemotoEmpujar) :: RemoteEvent
+local remTirarse = remotos:WaitForChild(Nombres.RemotoTirarse) :: RemoteEvent
 
 local jugador = Players.LocalPlayer
 local camara = workspace.CurrentCamera
@@ -66,6 +68,21 @@ boton.Text = "TIRAR"
 boton.Visible = UserInputService.TouchEnabled
 boton.Parent = gui
 Instance.new("UICorner", boton).CornerRadius = UDim.new(1, 0)
+
+-- Botones de empujar y tirarse (celular). En PC: E empuja, R te tiras.
+local function botonChico(texto: string, y: number): TextButton
+	local b = boton:Clone()
+	b.Size = UDim2.new(0, 72, 0, 72)
+	b.Position = UDim2.new(1, -230, 1, y)
+	b.TextSize = 13
+	b.Text = texto
+	b.Parent = gui
+	return b
+end
+local botonEmpujar = botonChico("EMPUJAR", -230)
+local botonTirarse = botonChico("TIRARSE", -140)
+botonEmpujar.Activated:Connect(function() remEmpujar:FireServer() end)
+botonTirarse.Activated:Connect(function() remTirarse:FireServer("manual") end)
 
 -- Flecha de dirección
 local flecha = Instance.new("Part")
@@ -126,6 +143,10 @@ UserInputService.InputBegan:Connect(function(input, procesado)
 	if procesado then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
 		empezar()
+	elseif input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonX then
+		remEmpujar:FireServer()
+	elseif input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY then
+		remTirarse:FireServer("manual")
 	end
 end)
 UserInputService.InputEnded:Connect(function(input)

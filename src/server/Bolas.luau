@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Config = require(Compartido:WaitForChild("Config"))
 local Nombres = require(Compartido:WaitForChild("Nombres"))
+local Ragdoll = require(script.Parent:WaitForChild("Ragdoll"))
 
 local Bolas = {}
 
@@ -76,6 +77,18 @@ function Bolas.crear(jugador: Player, posicion: Vector3, copa: BasePart)
 
 	bola.Touched:Connect(function(otra)
 		if e.termino then return end
+		-- Bola rápida que golpea a alguien: lo tumba (gracioso, también a su dueño)
+		local char = otra.Parent
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			local v = bola.AssemblyLinearVelocity
+			if v.Magnitude >= Config.RagdollBolaVelocidad and not Ragdoll.estaTumbado(char) then
+				local plano = Vector3.new(v.X, 0, v.Z)
+				local dir = if plano.Magnitude > 0.1 then plano.Unit else Vector3.xAxis
+				Ragdoll.tumbar(char, Config.RagdollBolaDuracion, dir * Config.RagdollBolaFuerza + Vector3.new(0, 38, 0))
+			end
+			return
+		end
 		if otra == copa then
 			e.termino = true
 			bola.Anchored = true
@@ -104,6 +117,7 @@ function Bolas.tirar(jugador: Player, direccion: Vector3, potencia: number)
 
 	local raiz = jugador.Character and jugador.Character:FindFirstChild("HumanoidRootPart")
 	if not raiz or (raiz.Position - e.bola.Position).Magnitude > Config.DistanciaParaTirar then return end
+	if Ragdoll.estaTumbado(jugador.Character) then return end -- tumbado no se tira
 
 	local plano = Vector3.new(direccion.X, 0, direccion.Z)
 	if plano.Magnitude < 0.01 then return end

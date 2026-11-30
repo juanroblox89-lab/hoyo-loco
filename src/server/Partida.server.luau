@@ -7,6 +7,7 @@ local Config = require(Compartido:WaitForChild("Config"))
 local Nombres = require(Compartido:WaitForChild("Nombres"))
 local Bolas = require(script.Parent:WaitForChild("Bolas"))
 local Greybox = require(script.Parent:WaitForChild("Greybox"))
+local Ragdoll = require(script.Parent:WaitForChild("Ragdoll"))
 
 -- Remotos
 local remotos = ReplicatedStorage:FindFirstChild(Nombres.CarpetaRemotos) or Instance.new("Folder")
@@ -23,6 +24,55 @@ local remEstado = remoto(Nombres.RemotoEstado)
 
 remTirar.OnServerEvent:Connect(function(jugador, direccion, potencia)
 	Bolas.tirar(jugador, direccion, potencia)
+end)
+
+-- Empujar y tirarse (físicas graciosas)
+local remEmpujar = remoto(Nombres.RemotoEmpujar)
+local remTirarse = remoto(Nombres.RemotoTirarse)
+local ultimoEmpuje: { [Player]: number } = {}
+local ultimoTirarse: { [Player]: number } = {}
+
+remEmpujar.OnServerEvent:Connect(function(jugador)
+	local char = jugador.Character
+	local raiz = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not raiz or Ragdoll.estaTumbado(char) then return end
+	local ahora = os.clock()
+	if ahora - (ultimoEmpuje[jugador] or 0) < Config.EmpujeEspera then return end
+	ultimoEmpuje[jugador] = ahora
+	local frente = Vector3.new(raiz.CFrame.LookVector.X, 0, raiz.CFrame.LookVector.Z).Unit
+	for _, otro in Players:GetPlayers() do
+		local c = otro.Character
+		local r = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if otro ~= jugador and r and not Ragdoll.estaTumbado(c) then
+			local hacia = r.Position - raiz.Position
+			local plano = Vector3.new(hacia.X, 0, hacia.Z)
+			if plano.Magnitude <= Config.EmpujeAlcance and plano.Magnitude > 0.1 and plano.Unit:Dot(frente) > 0.4 then
+				Ragdoll.tumbar(c, Config.EmpujeDuracion, plano.Unit * Config.EmpujeFuerza + Vector3.new(0, 30, 0))
+			end
+		end
+	end
+end)
+
+remTirarse.OnServerEvent:Connect(function(jugador, motivo, velocidad)
+	local char = jugador.Character
+	if not char or Ragdoll.estaTumbado(char) then return end
+	if motivo == "caida" then
+		if typeof(velocidad) == "number" and velocidad >= Config.CaidaVelocidad then
+			Ragdoll.tumbar(char, 1.8, nil)
+		end
+		return
+	end
+	local ahora = os.clock()
+	if ahora - (ultimoTirarse[jugador] or 0) < Config.TirarseEspera then return end
+	ultimoTirarse[jugador] = ahora
+	local raiz = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local frente = if raiz then raiz.CFrame.LookVector else Vector3.zero
+	Ragdoll.tumbar(char, Config.TirarseDuracion, Vector3.new(frente.X, 0, frente.Z) * 35 + Vector3.new(0, 25, 0))
+end)
+
+Players.PlayerRemoving:Connect(function(j)
+	ultimoEmpuje[j] = nil
+	ultimoTirarse[j] = nil
 end)
 
 -- Puntos

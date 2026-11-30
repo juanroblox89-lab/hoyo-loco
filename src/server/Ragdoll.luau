@@ -1,0 +1,112 @@
+-- Ragdoll propio: al tumbar a alguien se sueltan las articulaciones (Motor6D o, en el
+-- avatar nuevo, AnimationConstraint) y quedan unidas por rótulas con límites, así el
+-- cuerpo cae flojo como muñeco de trapo.
+-- El servidor arma las rótulas y apaga los motores; el cliente dueño del personaje
+-- pone el Humanoid en estado Physics y aplica el impulso (ver Ragdoll.client.luau).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Compartido = ReplicatedStorage:WaitForChild("Compartido")
+local Nombres = require(Compartido:WaitForChild("Nombres"))
+
+local Ragdoll = {}
+
+local RAIZ = { Root = true, RootJoint = true } -- la unión con HumanoidRootPart se queda (la cámara la sigue)
+
+local function prepararPersonaje(char: Model)
+	local hum = char:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not hum then return end
+	hum.BreakJointsOnDeath = false
+	hum.RequiresNeck = false
+
+	for _, m in char:GetDescendants() do
+		if m:IsA("Motor6D") and not RAIZ[m.Name] and m.Part0 and m.Part1 then
+			local a0 = Instance.new("Attachment")
+			a0.Name = "RagA_" .. m.Name
+			a0.CFrame = m.C0
+			a0.Parent = m.Part0
+			local a1 = Instance.new("Attachment")
+			a1.Name = "RagB_" .. m.Name
+			a1.CFrame = m.C1
+			a1.Parent = m.Part1
+			local r = Instance.new("BallSocketConstraint")
+			r.Name = "RagRotula_" .. m.Name
+			r.Attachment0 = a0
+			r.Attachment1 = a1
+			r.LimitsEnabled = true
+			r.UpperAngle = if m.Name:find("Neck") then 35 else 70
+			r.TwistLimitsEnabled = true
+			r.TwistLowerAngle = -45
+			r.TwistUpperAngle = 45
+			r.Enabled = false
+			r.Parent = m.Parent
+		end
+	end
+end
+
+local function partesQueChocan(char: Model): { BasePart }
+	local lista = {}
+	for _, p in char:GetChildren() do
+		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then table.insert(lista, p) end
+	end
+	return lista
+end
+
+local tokens: { [Model]: number } = {}
+
+local function aplicar(char: Model, activo: boolean)
+	for _, d in char:GetDescendants() do
+		if (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) and not RAIZ[d.Name] then
+			-- Motor6D (avatar clásico) o AnimationConstraint (avatar con articulaciones nuevas,
+			-- que ya trae sus BallSocketConstraint): apagarlo deja el miembro colgando de la rótula.
+			d.Enabled = not activo
+		elseif d:IsA("BallSocketConstraint") and d.Name:sub(1, 10) == "RagRotula_" then
+			d.Enabled = activo
+		end
+	end
+	for _, p in partesQueChocan(char) do
+		if activo then
+			if p:GetAttribute("ColisionOriginal") == nil then p:SetAttribute("ColisionOriginal", p.CanCollide) end
+			p.CanCollide = true
+		elseif p:GetAttribute("ColisionOriginal") ~= nil then
+			p.CanCollide = p:GetAttribute("ColisionOriginal")
+		end
+	end
+	char:SetAttribute(Nombres.AtributoRagdoll, activo)
+end
+
+function Ragdoll.estaTumbado(char: Model?): boolean
+	return char ~= nil and char:GetAttribute(Nombres.AtributoRagdoll) == true
+end
+
+-- Tumba al personaje `duracion` segundos con un empujón `impulso` (studs/s).
+function Ragdoll.tumbar(char: Model, duracion: number, impulso: Vector3?)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then return end
+	local token = (tokens[char] or 0) + 1
+	tokens[char] = token
+	char:SetAttribute(Nombres.AtributoImpulso, impulso or Vector3.zero)
+	aplicar(char, true)
+	task.delay(duracion, function()
+		if tokens[char] ~= token or not char.Parent then return end
+		local h = char:FindFirstChildOfClass("Humanoid")
+		if h and h.Health > 0 then aplicar(char, false) end
+	end)
+end
+
+local function alAparecer(char: Model)
+	prepararPersonaje(char)
+	char:SetAttribute(Nombres.AtributoRagdoll, false)
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.Died:Connect(function() aplicar(char, true) end) -- al morir, cae flojo
+	end
+end
+
+Players.PlayerAdded:Connect(function(j) j.CharacterAdded:Connect(alAparecer) end)
+for _, j in Players:GetPlayers() do
+	j.CharacterAdded:Connect(alAparecer)
+	if j.Character then task.spawn(alAparecer, j.Character) end
+end
+
+return Ragdoll
