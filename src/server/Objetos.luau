@@ -4,7 +4,6 @@
 -- Rafaga (empuja bolas y tumba jugadores cerca), Congelar (la bola rival más cercana queda en hielo).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Config = require(Compartido:WaitForChild("Config"))
@@ -81,16 +80,8 @@ local function crearCaja()
 	caja.Parent = carpeta
 end
 
--- Giro suave de las cajas (solo visual)
-RunService.Heartbeat:Connect(function()
-	local t = os.clock()
-	for _, c in carpeta:GetChildren() do
-		local base = c:GetAttribute("Base")
-		if typeof(base) == "Vector3" then
-			c.CFrame = CFrame.new(base + Vector3.new(0, math.sin(t * 2) * 0.25, 0)) * CFrame.Angles(0, t * 1.5, 0)
-		end
-	end
-end)
+-- El giro de las cajas es solo visual: lo hace cada cliente (Efectos.client.luau), así el
+-- servidor no replica su posición por red en cada frame.
 
 local function nube(pos: Vector3)
 	local n = Instance.new("Part")
