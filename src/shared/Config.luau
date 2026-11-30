@@ -2,7 +2,7 @@
 local Config = {}
 
 Config.JugadoresMinimos = 1 -- en pruebas basta 1; en el juego real, 2
-Config.EsperaAntesDeRonda = 8 -- segundos
+Config.EsperaAntesDeRonda = 25 -- segundos en el lobby (sala de entrenamiento)
 Config.HoyosPorRonda = 3
 Config.DuracionHoyo = 90 -- segundos
 Config.PausaEntreHoyos = 5

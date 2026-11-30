@@ -106,11 +106,32 @@ function Ragdoll.tumbar(char: Model, duracion: number, impulso: Vector3?)
 	tokens[char] = token
 	char:SetAttribute(Nombres.AtributoImpulso, impulso or Vector3.zero)
 	aplicar(char, true)
+	-- Muñecos (sin jugador): el servidor es dueño de su física, así que el estado y el
+	-- impulso se aplican aquí en vez de en Ragdoll.client.luau.
+	local esMuneco = Players:GetPlayerFromCharacter(char) == nil
+	local raiz = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if esMuneco then
+		hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, false)
+		hum:ChangeState(Enum.HumanoidStateType.Physics)
+		if raiz and impulso then raiz.AssemblyLinearVelocity = impulso end
+	end
 	task.delay(duracion, function()
 		if tokens[char] ~= token or not char.Parent then return end
 		local h = char:FindFirstChildOfClass("Humanoid")
-		if h and h.Health > 0 then aplicar(char, false) end
+		if h and h.Health > 0 then
+			aplicar(char, false)
+			if esMuneco then
+				h:SetStateEnabled(Enum.HumanoidStateType.GettingUp, true)
+				h:ChangeState(Enum.HumanoidStateType.GettingUp)
+			end
+		end
 	end)
+end
+
+-- Prepara un modelo con Humanoid que no es jugador (muñeco de entrenamiento).
+function Ragdoll.prepararMuneco(char: Model)
+	prepararPersonaje(char)
+	char:SetAttribute(Nombres.AtributoRagdoll, false)
 end
 
 local function alAparecer(char: Model)

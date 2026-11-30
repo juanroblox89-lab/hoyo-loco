@@ -9,6 +9,7 @@ local Bolas = require(script.Parent:WaitForChild("Bolas"))
 local Greybox = require(script.Parent:WaitForChild("Greybox"))
 local Ragdoll = require(script.Parent:WaitForChild("Ragdoll"))
 local Objetos = require(script.Parent:WaitForChild("Objetos"))
+local Entrenamiento = require(script.Parent:WaitForChild("Entrenamiento"))
 
 -- Remotos
 local remotos = ReplicatedStorage:FindFirstChild(Nombres.CarpetaRemotos) or Instance.new("Folder")
@@ -41,10 +42,13 @@ remEmpujar.OnServerEvent:Connect(function(jugador)
 	if ahora - (ultimoEmpuje[jugador] or 0) < Config.EmpujeEspera then return end
 	ultimoEmpuje[jugador] = ahora
 	local frente = Vector3.new(raiz.CFrame.LookVector.X, 0, raiz.CFrame.LookVector.Z).Unit
+	local objetivos: { Model } = Entrenamiento.munecos()
 	for _, otro in Players:GetPlayers() do
-		local c = otro.Character
-		local r = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if otro ~= jugador and r and not Ragdoll.estaTumbado(c) then
+		if otro ~= jugador and otro.Character then table.insert(objetivos, otro.Character) end
+	end
+	for _, c in objetivos do
+		local r = c:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if r and not Ragdoll.estaTumbado(c) then
 			local hacia = r.Position - raiz.Position
 			local plano = Vector3.new(hacia.X, 0, hacia.Z)
 			if plano.Magnitude <= Config.EmpujeAlcance and plano.Magnitude > 0.1 and plano.Unit:Dot(frente) > 0.4 then
@@ -168,8 +172,11 @@ local function tabla()
 end
 
 Greybox.crear()
+Entrenamiento.crear()
+Players.PlayerAdded:Connect(Entrenamiento.alEntrar)
 
 while true do
+	Entrenamiento.activarPractica() -- bola de práctica y muñecos mientras se espera
 	while #Players:GetPlayers() < Config.JugadoresMinimos do
 		anunciar({ fase = "Esperando", faltan = Config.JugadoresMinimos - #Players:GetPlayers() })
 		task.wait(1)
@@ -177,6 +184,7 @@ while true do
 	anunciar({ fase = "Preparando", fin = workspace:GetServerTimeNow() + Config.EsperaAntesDeRonda })
 	task.wait(Config.EsperaAntesDeRonda)
 
+	Entrenamiento.desactivarPractica()
 	for _, j in Players:GetPlayers() do puntosDe(j).Value = 0 end
 	Objetos.limpiarJugadores()
 	local hoyos = hoyosOrdenados()
@@ -190,4 +198,5 @@ while true do
 	end
 	anunciar({ fase = "Podio", tabla = tabla(), fin = workspace:GetServerTimeNow() + Config.DuracionPodio })
 	task.wait(Config.DuracionPodio)
+	for _, j in Players:GetPlayers() do Entrenamiento.llevarAlLobby(j) end
 end
