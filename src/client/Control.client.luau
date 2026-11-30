@@ -183,9 +183,91 @@ end)
 boton.MouseButton1Down:Connect(empezar)
 boton.MouseButton1Up:Connect(soltar)
 
+-- Trayectoria punteada mientras cargas: misma fórmula que el servidor (Bolas.tirar),
+-- sin freno ni rebotes, solo el primer vuelo. Se corta al tocar algo.
+local PUNTOS = 14
+local puntos = {}
+for i = 1, PUNTOS do
+	local p = Instance.new("Part")
+	p.Name = "PuntoTrayectoria"
+	p.Shape = Enum.PartType.Ball
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Color = Color3.fromRGB(255, 255, 255)
+	p.Size = Vector3.one * 0.28
+	p.Transparency = 1
+	p.Parent = workspace
+	puntos[i] = p
+end
+local rayTray = RaycastParams.new()
+rayTray.FilterType = Enum.RaycastFilterType.Exclude
+
+local function ocultarTrayectoria()
+	for _, p in puntos do p.Transparency = 1 end
+end
+
+local function dibujarTrayectoria(bola: BasePart, potencia: number)
+	local ang = math.rad(Config.AnguloElevacion)
+	local d = direccionCamara()
+	local dir = (d * math.cos(ang) + Vector3.yAxis * math.sin(ang)).Unit
+	local vel = dir * (Config.VelocidadMinima + (Config.VelocidadMaxima - Config.VelocidadMinima) * potencia)
+	local g = Vector3.new(0, -workspace.Gravity, 0)
+	rayTray.FilterDescendantsInstances = { carpetaBolas, jugador.Character, flecha, table.unpack(puntos) }
+	local anterior = bola.Position
+	local cortado = false
+	for i = 1, PUNTOS do
+		local t = i * 0.06
+		local pos = bola.Position + vel * t + 0.5 * g * t * t
+		if not cortado then
+			local hit = workspace:Raycast(anterior, pos - anterior, rayTray)
+			if hit then
+				pos = hit.Position
+				cortado = true
+			end
+		elseif cortado then
+			puntos[i].Transparency = 1
+			continue
+		end
+		puntos[i].Position = pos
+		puntos[i].Transparency = 0.15 + (i / PUNTOS) * 0.6
+		anterior = pos
+	end
+end
+
+-- Correr con Shift (o L3 en mando)
+local corriendo = false
+local function ponerVelocidad()
+	local hum = jugador.Character and jugador.Character:FindFirstChildOfClass("Humanoid")
+	if hum then hum.WalkSpeed = if corriendo then Config.VelocidadCorrer else Config.VelocidadCaminar end
+end
+-- Sin filtrar procesado: Roblox marca Shift como usado por el bloqueo de cámara.
+UserInputService.InputBegan:Connect(function(input)
+	if UserInputService:GetFocusedTextBox() then return end
+	if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.ButtonL3 then
+		corriendo = true
+		ponerVelocidad()
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.ButtonL3 then
+		corriendo = false
+		ponerVelocidad()
+	end
+end)
+jugador.CharacterAdded:Connect(function() task.wait(0.2) ponerVelocidad() end)
+
 RunService.RenderStepped:Connect(function()
 	local bola = miBola()
 	local listo = puedeTirar(bola)
+	if bola and listo and cargando then
+		dibujarTrayectoria(bola, potenciaActual())
+	else
+		ocultarTrayectoria()
+	end
 	if bola and listo then
 		local largo = 3 + (if cargando then potenciaActual() * 9 else 0)
 		local d = direccionCamara()

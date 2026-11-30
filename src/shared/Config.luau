@@ -16,6 +16,8 @@ Config.DistanciaParaTirar = 9 -- el personaje tiene que estar cerca de su bola
 Config.VelocidadDeReposo = 0.6 -- por debajo, la bola se considera quieta
 Config.EsperaEntreTiros = 0.6
 Config.CicloPotencia = 1.4 -- segundos de 0 a 1 y vuelta
+Config.VelocidadCaminar = 16
+Config.VelocidadCorrer = 26 -- con Shift
 Config.FrenoCesped = 0.3 -- fracción de velocidad que se pierde por segundo rodando
 Config.FrenoArena = 3
 
