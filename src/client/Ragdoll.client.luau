@@ -16,7 +16,11 @@ local function conectar(char: Model)
 			hum:ChangeState(Enum.HumanoidStateType.Physics)
 			local impulso = char:GetAttribute(Nombres.AtributoImpulso)
 			if typeof(impulso) == "Vector3" and impulso.Magnitude > 0 then
-				raiz.AssemblyLinearVelocity = impulso
+				-- A todo el cuerpo: con las articulaciones en modo fuerza cada miembro es su propio
+				-- ensamble, y si solo se empuja la raíz, brazos y piernas la frenan.
+				for _, p in char:GetDescendants() do
+					if p:IsA("BasePart") then p.AssemblyLinearVelocity = impulso end
+				end
 			end
 		else
 			hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, true)

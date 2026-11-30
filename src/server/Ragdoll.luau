@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Nombres = require(Compartido:WaitForChild("Nombres"))
+local Config = require(Compartido:WaitForChild("Config"))
 
 local Ragdoll = {}
 
@@ -56,12 +57,24 @@ local tokens: { [Model]: number } = {}
 
 local function aplicar(char: Model, activo: boolean)
 	for _, d in char:GetDescendants() do
-		if (d:IsA("Motor6D") or d:IsA("AnimationConstraint")) and not RAIZ[d.Name] then
-			-- Motor6D (avatar clásico) o AnimationConstraint (avatar con articulaciones nuevas,
-			-- que ya trae sus BallSocketConstraint): apagarlo deja el miembro colgando de la rótula.
+		if d:IsA("AnimationConstraint") and not RAIZ[d.Name] then
+			-- Avatar nuevo: en vez de apagar la articulación, pasa a modo fuerza (IsKinematic=false)
+			-- con poco torque. El cuerpo cae flojo pero conserva la forma: ragdoll limpio, no fideo.
+			if activo then
+				if d:GetAttribute("TorqueOrig") == nil then d:SetAttribute("TorqueOrig", d.MaxTorque) end
+				d.MaxTorque = if d.Name:find("Neck") then Config.RagdollTorque * 0.6 else Config.RagdollTorque
+				d.IsKinematic = false
+			else
+				d.IsKinematic = true
+				local t = d:GetAttribute("TorqueOrig")
+				if t ~= nil then d.MaxTorque = t end
+			end
+		elseif d:IsA("Motor6D") and not RAIZ[d.Name] then
+			-- Avatar clásico: se apaga el motor y el miembro queda colgando de la rótula RagRotula_.
 			d.Enabled = not activo
 		elseif d:IsA("BallSocketConstraint") and d.Name:sub(1, 10) == "RagRotula_" then
 			d.Enabled = activo
+			d.MaxFrictionTorque = Config.RagdollFriccion
 		elseif d:IsA("BallSocketConstraint") then
 			-- Rótulas que trae el avatar nuevo: límites más cortos mientras está tumbado,
 			-- para que caiga limpio y no como fideo. Al levantarse se restauran.
@@ -71,6 +84,8 @@ local function aplicar(char: Model, activo: boolean)
 					d:SetAttribute("AngOrig", d.UpperAngle)
 					d:SetAttribute("TwistOrig", d.TwistLimitsEnabled)
 				end
+				if d:GetAttribute("FricOrig") == nil then d:SetAttribute("FricOrig", d.MaxFrictionTorque) end
+				d.MaxFrictionTorque = Config.RagdollFriccion
 				d.LimitsEnabled = true
 				d.UpperAngle = if d.Name:find("Neck") then 20 else 40
 				d.TwistLimitsEnabled = true
@@ -80,6 +95,8 @@ local function aplicar(char: Model, activo: boolean)
 				d.LimitsEnabled = d:GetAttribute("LimOrig")
 				d.UpperAngle = d:GetAttribute("AngOrig")
 				d.TwistLimitsEnabled = d:GetAttribute("TwistOrig")
+				local fr = d:GetAttribute("FricOrig")
+				if fr ~= nil then d.MaxFrictionTorque = fr end
 			end
 		end
 	end
@@ -113,7 +130,11 @@ function Ragdoll.tumbar(char: Model, duracion: number, impulso: Vector3?)
 	if esMuneco then
 		hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, false)
 		hum:ChangeState(Enum.HumanoidStateType.Physics)
-		if raiz and impulso then raiz.AssemblyLinearVelocity = impulso end
+		if raiz and impulso then
+			for _, p in char:GetDescendants() do
+				if p:IsA("BasePart") then p.AssemblyLinearVelocity = impulso end
+			end
+		end
 	end
 	task.delay(duracion, function()
 		if tokens[char] ~= token or not char.Parent then return end

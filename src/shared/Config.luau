@@ -52,6 +52,15 @@ Config.EmpujeEspera = 2 -- segundos entre empujones
 Config.TirarseDuracion = 1.5
 Config.TirarseEspera = 3
 Config.CaidaVelocidad = 70 -- caer más rápido que esto te tumba al aterrizar
+-- Carga (mantener E o R): un toque es flojo, mantener lo hace más fuerte
+Config.CargaTiempo = 1.0 -- segundos hasta la carga completa
+Config.TirarseMin = 3 -- un toque de R: casi te caes en el lugar
+Config.TirarseMax = 48 -- R cargada a tope: clavado largo
+Config.EmpujeFuerzaMin = 0.6 -- multiplicadores de EmpujeFuerza
+Config.EmpujeFuerzaMax = 1.6
+-- Ragdoll "limpio": las articulaciones siguen haciendo un poco de fuerza (no quedan de fideo)
+Config.RagdollTorque = 45 -- fuerza que hace cada articulación al caer (más = más rígido)
+Config.RagdollFriccion = 12 -- freno de las rótulas (más = menos bamboleo)
 
 -- Cajas de objetos
 Config.CajasPorHoyo = 4
@@ -63,5 +72,12 @@ Config.HumoRadio = 9
 Config.RafagaRadio = 22
 Config.RafagaFuerza = 45
 Config.CongelarDuracion = 3
+
+-- Carrito de golf (lobby)
+Config.CarritoVelocidad = 34
+Config.CarritoAceleracion = 30 -- studs/s por segundo
+Config.CarritoFreno = 40
+Config.CarritoGiro = 2.4 -- rad/s a toda velocidad
+Config.CarritoAtropello = 14 -- más rápido que esto tumba a quien atropella
 
 return Config

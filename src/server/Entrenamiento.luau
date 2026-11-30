@@ -9,6 +9,7 @@ local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Nombres = require(Compartido:WaitForChild("Nombres"))
 local Bolas = require(script.Parent:WaitForChild("Bolas"))
 local Ragdoll = require(script.Parent:WaitForChild("Ragdoll"))
+local Carrito = require(script.Parent:WaitForChild("Carrito"))
 
 local Entrenamiento = {}
 
@@ -93,7 +94,7 @@ function Entrenamiento.crear()
 	pieza("Borde", Vector3.new(ANCHO, 2, 1), Vector3.new(ANCHO / 2, 1.5, LARGO + 0.5), GRIS_OSCURO)
 	pieza("Borde", Vector3.new(1, 2, LARGO), Vector3.new(-0.5, 1.5, LARGO / 2), GRIS_OSCURO)
 	pieza("Borde", Vector3.new(1, 2, LARGO), Vector3.new(ANCHO + 0.5, 1.5, LARGO / 2), GRIS_OSCURO)
-	cartel("ENTRENAMIENTO\nE empuja · R te tiras · practica tus tiros")
+	cartel("ENTRENAMIENTO\nE empuja · R te tiras · súbete al carrito")
 
 	spawn = Instance.new("SpawnLocation")
 	spawn.Name = "SpawnLobby"
@@ -110,6 +111,9 @@ function Entrenamiento.crear()
 
 	-- Muñecos en fila, mirando a la entrada
 	for i = 1, 3 do crearMuneco(i, Vector3.new(26 + (i - 1) * 6, 0.5, 8)) end
+
+	-- Carrito de golf, con el frente hacia los muñecos (+X)
+	Carrito.crear(carpeta, CFrame.lookAt(ORIGEN + Vector3.new(14, 0.5, 16), ORIGEN + Vector3.new(30, 0.5, 16)))
 
 	-- Hoyo de práctica a lo largo de la sala (el agujero con su copa invisible)
 	teePractica = pieza("TeePractica", Vector3.new(4, 0.2, 6), Vector3.new(8, 0.6, 26), Color3.fromRGB(120, 200, 120))
@@ -161,6 +165,7 @@ function Entrenamiento.activarPractica()
 end
 
 function Entrenamiento.desactivarPractica()
+	Carrito.bajarTodos() -- nadie va al hoyo arrastrando el carrito
 	if not practicaActiva then return end
 	practicaActiva = false
 	Bolas.alTerminar(function() end)

@@ -11,8 +11,6 @@ local Nombres = require(Compartido:WaitForChild("Nombres"))
 local remotos = ReplicatedStorage:WaitForChild(Nombres.CarpetaRemotos)
 local remTirar = remotos:WaitForChild(Nombres.RemotoTirar) :: RemoteEvent
 local remEstado = remotos:WaitForChild(Nombres.RemotoEstado) :: RemoteEvent
-local remEmpujar = remotos:WaitForChild(Nombres.RemotoEmpujar) :: RemoteEvent
-local remTirarse = remotos:WaitForChild(Nombres.RemotoTirarse) :: RemoteEvent
 local remUsar = remotos:WaitForChild(Nombres.RemotoUsarObjeto) :: RemoteEvent
 
 local jugador = Players.LocalPlayer
@@ -82,8 +80,8 @@ local function botonChico(texto: string, y: number): TextButton
 end
 local botonEmpujar = botonChico("EMPUJAR", -230)
 local botonTirarse = botonChico("TIRARSE", -140)
-botonEmpujar.Activated:Connect(function() remEmpujar:FireServer() end)
-botonTirarse.Activated:Connect(function() remTirarse:FireServer("manual") end)
+botonEmpujar.Name = "BotonEmpujar" -- los maneja Acciones.client.luau (mantener para cargar)
+botonTirarse.Name = "BotonTirarse"
 
 -- Objeto en mano (Q o botón USAR)
 local NOMBRE_OBJETO = { Iman = "Imán", Humo = "Humo", Rafaga = "Ráfaga", Congelar = "Congelar" }
@@ -167,10 +165,6 @@ UserInputService.InputBegan:Connect(function(input, procesado)
 	if procesado then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2 then
 		empezar()
-	elseif input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonX then
-		remEmpujar:FireServer()
-	elseif input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonY then
-		remTirarse:FireServer("manual")
 	elseif input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonB then
 		remUsar:FireServer()
 	end
