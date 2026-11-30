@@ -1,0 +1,15 @@
+# Studio
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxl
+*.rbxlx
+# Blender
+*.blend1
+*.blend2
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+# Herramientas
+sourcemap.json
+.env*

@@ -1,0 +1,131 @@
+-- Ciclo de la partida: esperar jugadores, jugar N hoyos, podio, repetir.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Compartido = ReplicatedStorage:WaitForChild("Compartido")
+local Config = require(Compartido:WaitForChild("Config"))
+local Nombres = require(Compartido:WaitForChild("Nombres"))
+local Bolas = require(script.Parent:WaitForChild("Bolas"))
+local Greybox = require(script.Parent:WaitForChild("Greybox"))
+
+-- Remotos
+local remotos = ReplicatedStorage:FindFirstChild(Nombres.CarpetaRemotos) or Instance.new("Folder")
+remotos.Name = Nombres.CarpetaRemotos
+remotos.Parent = ReplicatedStorage
+local function remoto(nombre: string): RemoteEvent
+	local r = remotos:FindFirstChild(nombre) or Instance.new("RemoteEvent")
+	r.Name = nombre
+	r.Parent = remotos
+	return r :: RemoteEvent
+end
+local remTirar = remoto(Nombres.RemotoTirar)
+local remEstado = remoto(Nombres.RemotoEstado)
+
+remTirar.OnServerEvent:Connect(function(jugador, direccion, potencia)
+	Bolas.tirar(jugador, direccion, potencia)
+end)
+
+-- Puntos
+local function puntosDe(jugador: Player): IntValue
+	local ls = jugador:FindFirstChild("leaderstats")
+	if not ls then
+		ls = Instance.new("Folder")
+		ls.Name = "leaderstats"
+		ls.Parent = jugador
+		local p = Instance.new("IntValue")
+		p.Name = "Puntos"
+		p.Parent = ls
+	end
+	return ls:FindFirstChild("Puntos") :: IntValue
+end
+Players.PlayerAdded:Connect(puntosDe)
+for _, j in Players:GetPlayers() do puntosDe(j) end
+
+local estadoActual = {}
+local function anunciar(estado)
+	estadoActual = estado
+	remEstado:FireAllClients(estado)
+end
+Players.PlayerAdded:Connect(function(j) remEstado:FireClient(j, estadoActual) end)
+
+local function hoyosOrdenados(): { Model }
+	local lista = {}
+	for _, h in workspace:WaitForChild(Nombres.CarpetaHoyos):GetChildren() do
+		if h:IsA("Model") and h:FindFirstChild(Nombres.PiezaTee) and h:FindFirstChild(Nombres.PiezaCopa) then
+			table.insert(lista, h)
+		end
+	end
+	table.sort(lista, function(a, b) return (a:GetAttribute("Orden") or 0) < (b:GetAttribute("Orden") or 0) end)
+	return lista
+end
+
+local function llevarAlTee(jugador: Player, tee: BasePart, i: number)
+	local char = jugador.Character
+	local raiz = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not raiz then return end
+	local lado = ((i - 1) % 5 - 2) * 1.8
+	raiz.CFrame = tee.CFrame * CFrame.new(-1.5, 3, lado) * CFrame.Angles(0, math.rad(-90), 0)
+end
+
+local function jugarHoyo(n: number, total: number, hoyo: Model)
+	local tee = hoyo:FindFirstChild(Nombres.PiezaTee) :: BasePart
+	local copa = hoyo:FindFirstChild(Nombres.PiezaCopa) :: BasePart
+	local jugadores = Players:GetPlayers()
+	local llegaron: { Player } = {}
+
+	Bolas.alTerminar(function(jugador, tiros)
+		table.insert(llegaron, jugador)
+		local puesto = #llegaron
+		local pts = Config.PuntosPorPuesto[puesto] or Config.PuntosPorPuesto[#Config.PuntosPorPuesto]
+		puntosDe(jugador).Value += pts
+		remEstado:FireAllClients({ fase = "Llegada", jugador = jugador.DisplayName, puesto = puesto, tiros = tiros, puntos = pts })
+	end)
+
+	for i, j in jugadores do
+		llevarAlTee(j, tee, i)
+		local lado = ((i - 1) % 5 - 2) * 1.8
+		Bolas.crear(j, (tee.CFrame * CFrame.new(1, tee.Size.Y / 2, lado)).Position, copa)
+	end
+
+	local fin = workspace:GetServerTimeNow() + Config.DuracionHoyo
+	anunciar({ fase = "Jugando", hoyo = n, total = total, fin = fin })
+	while workspace:GetServerTimeNow() < fin and #llegaron < #jugadores do
+		task.wait(0.25)
+		jugadores = Players:GetPlayers()
+	end
+	Bolas.alTerminar(function() end)
+	Bolas.quitarTodas()
+end
+
+local function tabla()
+	local filas = {}
+	for _, j in Players:GetPlayers() do
+		table.insert(filas, { nombre = j.DisplayName, puntos = puntosDe(j).Value })
+	end
+	table.sort(filas, function(a, b) return a.puntos > b.puntos end)
+	return filas
+end
+
+Greybox.crear()
+
+while true do
+	while #Players:GetPlayers() < Config.JugadoresMinimos do
+		anunciar({ fase = "Esperando", faltan = Config.JugadoresMinimos - #Players:GetPlayers() })
+		task.wait(1)
+	end
+	anunciar({ fase = "Preparando", fin = workspace:GetServerTimeNow() + Config.EsperaAntesDeRonda })
+	task.wait(Config.EsperaAntesDeRonda)
+
+	for _, j in Players:GetPlayers() do puntosDe(j).Value = 0 end
+	local hoyos = hoyosOrdenados()
+	local total = math.min(Config.HoyosPorRonda, #hoyos)
+	for n = 1, total do
+		jugarHoyo(n, total, hoyos[n])
+		if n < total then
+			anunciar({ fase = "Entre", hoyo = n, total = total, tabla = tabla(), fin = workspace:GetServerTimeNow() + Config.PausaEntreHoyos })
+			task.wait(Config.PausaEntreHoyos)
+		end
+	end
+	anunciar({ fase = "Podio", tabla = tabla(), fin = workspace:GetServerTimeNow() + Config.DuracionPodio })
+	task.wait(Config.DuracionPodio)
+end

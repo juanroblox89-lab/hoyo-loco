@@ -1,0 +1,26 @@
+{
+  "name": "HoyoLoco",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Compartido": {
+        "$path": "src/shared"
+      },
+      "Assets": {
+        "$path": "assets/modelos"
+      }
+    },
+    "ServerScriptService": {
+      "Servidor": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Cliente": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

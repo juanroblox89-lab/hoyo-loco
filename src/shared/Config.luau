@@ -1,0 +1,42 @@
+-- Ajustes del juego. Todo número que se quiera balancear vive aquí.
+local Config = {}
+
+Config.JugadoresMinimos = 1 -- en pruebas basta 1; en el juego real, 2
+Config.EsperaAntesDeRonda = 8 -- segundos
+Config.HoyosPorRonda = 3
+Config.DuracionHoyo = 90 -- segundos
+Config.PausaEntreHoyos = 5
+Config.DuracionPodio = 8
+
+-- Tiro
+Config.VelocidadMinima = 12 -- studs/s con potencia 0
+Config.VelocidadMaxima = 95 -- studs/s con potencia 1
+Config.AnguloElevacion = 12 -- grados hacia arriba
+Config.DistanciaParaTirar = 9 -- el personaje tiene que estar cerca de su bola
+Config.VelocidadDeReposo = 0.6 -- por debajo, la bola se considera quieta
+Config.EsperaEntreTiros = 0.6
+Config.CicloPotencia = 1.4 -- segundos de 0 a 1 y vuelta
+Config.FrenoCesped = 0.3 -- fracción de velocidad que se pierde por segundo rodando
+Config.FrenoArena = 3
+
+-- Bola
+Config.DiametroBola = 1
+Config.AlturaLimite = -40 -- si cae por debajo, vuelve al último lugar seguro
+
+-- Puntos por orden de llegada (1.º, 2.º, ...). Los demás reciben el último valor.
+Config.PuntosPorPuesto = { 10, 7, 5, 4, 3, 2, 1 }
+Config.PuntosSiNoTermina = 0
+
+-- Colores de bola por orden de llegada al servidor
+Config.ColoresBola = {
+	Color3.fromRGB(255, 255, 255),
+	Color3.fromRGB(255, 111, 97), -- coral
+	Color3.fromRGB(255, 209, 72), -- amarillo
+	Color3.fromRGB(64, 206, 201), -- turquesa
+	Color3.fromRGB(150, 120, 255),
+	Color3.fromRGB(120, 220, 110),
+	Color3.fromRGB(255, 150, 210),
+	Color3.fromRGB(90, 160, 255),
+}
+
+return Config
