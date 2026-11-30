@@ -25,7 +25,7 @@ Con Rojo instalado (`rokit install`): `rojo serve` para sincronizar con Studio o
 
 - [x] Partida: espera, 3 hoyos, puntos por orden de llegada, podio
 - [x] Bola: tiro validado en el servidor, freno en césped y arena, agua y caída devuelven al último lugar seguro
-- [x] Control: mantener para cargar, soltar para tirar (mouse, toque y mando), flecha de dirección
+- [x] Control: mantener para cargar, soltar para tirar (mouse, toque y mando), flecha de dirección y trayectoria punteada mientras cargas; Shift para correr
 - [x] 3 hoyos grises de prueba (se crean solos si `Workspace.Hoyos` está vacío)
 - [x] Físicas de muñeco de trapo (ragdoll): la bola rápida tumba, E empuja, R te tiras, caída fuerte te tumba; funciona con avatar clásico y con articulaciones nuevas
 - [ ] Carrito
