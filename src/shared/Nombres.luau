@@ -6,6 +6,10 @@ return {
 	RemotoEmpujar = "Empujar",
 	RemotoTirarse = "Tirarse",
 	RemotoUsarObjeto = "UsarObjeto",
+	RemotoCarga = "Carga", -- UnreliableRemoteEvent: el cliente avisa que está cargando E o R (para que todos vean la pose)
+	AtributoCargaTipo = "CargaTipo", -- en el personaje: "Empujar" | "Tirarse" | nil
+	AtributoCargaValor = "CargaValor", -- 0..1
+	AtributoEmpujeHasta = "EmpujeHasta", -- hora del servidor hasta la que dura el golpe de brazos
 	CarpetaCajas = "Cajas", -- Workspace.Cajas
 	AtributoObjeto = "Objeto", -- en el jugador: Iman | Humo | Rafaga | Congelar | nil
 

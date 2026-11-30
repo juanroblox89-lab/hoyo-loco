@@ -106,6 +106,8 @@ RunService.Heartbeat:Connect(function(dt)
 		if not e.chasis.Parent then continue end
 		local acel, giro = e.asiento.ThrottleFloat, e.asiento.SteerFloat
 		if not e.asiento.Occupant then acel, giro = 0, 0 end
+		local prueba = e.asiento:GetAttribute("Prueba") -- Vector2(acel, giro) para probar sin teclado
+		if typeof(prueba) == "Vector2" then acel, giro = prueba.X, prueba.Y end
 		local objetivo = acel * (if acel >= 0 then Config.CarritoVelocidad else Config.CarritoVelocidad * 0.5)
 		local paso = (if objetivo == 0 then Config.CarritoFreno else Config.CarritoAceleracion) * dt
 		e.vel += math.clamp(objetivo - e.vel, -paso, paso)

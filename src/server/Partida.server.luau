@@ -22,6 +22,20 @@ local function remoto(nombre: string): RemoteEvent
 	return r :: RemoteEvent
 end
 local remTirar = remoto(Nombres.RemotoTirar)
+local remCarga = remotos:FindFirstChild(Nombres.RemotoCarga) or Instance.new("UnreliableRemoteEvent")
+remCarga.Name = Nombres.RemotoCarga
+remCarga.Parent = remotos
+local function cargaValida(c: any): number
+	if typeof(c) ~= "number" or c ~= c then return 0 end
+	return math.clamp(c, 0, 1)
+end
+;(remCarga :: UnreliableRemoteEvent).OnServerEvent:Connect(function(jugador, tipo, valor)
+	local char = jugador.Character
+	if not char then return end
+	if tipo ~= "Empujar" and tipo ~= "Tirarse" then tipo = nil end
+	char:SetAttribute(Nombres.AtributoCargaTipo, tipo)
+	char:SetAttribute(Nombres.AtributoCargaValor, if tipo then cargaValida(valor) else nil)
+end)
 local remEstado = remoto(Nombres.RemotoEstado)
 
 remTirar.OnServerEvent:Connect(function(jugador, direccion, potencia)
@@ -34,13 +48,17 @@ local remTirarse = remoto(Nombres.RemotoTirarse)
 local ultimoEmpuje: { [Player]: number } = {}
 local ultimoTirarse: { [Player]: number } = {}
 
-remEmpujar.OnServerEvent:Connect(function(jugador)
+remEmpujar.OnServerEvent:Connect(function(jugador, carga)
 	local char = jugador.Character
 	local raiz = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not raiz or Ragdoll.estaTumbado(char) then return end
 	local ahora = os.clock()
 	if ahora - (ultimoEmpuje[jugador] or 0) < Config.EmpujeEspera then return end
 	ultimoEmpuje[jugador] = ahora
+	carga = cargaValida(carga)
+	char:SetAttribute(Nombres.AtributoCargaTipo, nil)
+	char:SetAttribute(Nombres.AtributoEmpujeHasta, workspace:GetServerTimeNow() + 0.25)
+	local fuerza = Config.EmpujeFuerza * (Config.EmpujeFuerzaMin + (Config.EmpujeFuerzaMax - Config.EmpujeFuerzaMin) * carga)
 	local frente = Vector3.new(raiz.CFrame.LookVector.X, 0, raiz.CFrame.LookVector.Z).Unit
 	local objetivos: { Model } = Entrenamiento.munecos()
 	for _, otro in Players:GetPlayers() do
@@ -52,13 +70,14 @@ remEmpujar.OnServerEvent:Connect(function(jugador)
 			local hacia = r.Position - raiz.Position
 			local plano = Vector3.new(hacia.X, 0, hacia.Z)
 			if plano.Magnitude <= Config.EmpujeAlcance and plano.Magnitude > 0.1 and plano.Unit:Dot(frente) > 0.4 then
-				Ragdoll.tumbar(c, Config.EmpujeDuracion, plano.Unit * Config.EmpujeFuerza + Vector3.new(0, 20, 0))
+				Ragdoll.tumbar(c, Config.EmpujeDuracion, plano.Unit * fuerza + Vector3.new(0, 14 + 12 * carga, 0))
 			end
 		end
 	end
 end)
 
 remTirarse.OnServerEvent:Connect(function(jugador, motivo, velocidad)
+	local carga = cargaValida(velocidad)
 	local char = jugador.Character
 	if not char or Ragdoll.estaTumbado(char) then return end
 	if motivo == "caida" then
@@ -70,9 +89,12 @@ remTirarse.OnServerEvent:Connect(function(jugador, motivo, velocidad)
 	local ahora = os.clock()
 	if ahora - (ultimoTirarse[jugador] or 0) < Config.TirarseEspera then return end
 	ultimoTirarse[jugador] = ahora
+	char:SetAttribute(Nombres.AtributoCargaTipo, nil)
 	local raiz = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local frente = if raiz then raiz.CFrame.LookVector else Vector3.zero
-	Ragdoll.tumbar(char, Config.TirarseDuracion, Vector3.new(frente.X, 0, frente.Z) * 20 + Vector3.new(0, 12, 0))
+	local plano = Vector3.new(frente.X, 0, frente.Z)
+	local avance = Config.TirarseMin + (Config.TirarseMax - Config.TirarseMin) * carga
+	Ragdoll.tumbar(char, Config.TirarseDuracion + 0.8 * carga, plano * avance + Vector3.new(0, 4 + 20 * carga, 0))
 end)
 
 local remUsar = remoto(Nombres.RemotoUsarObjeto)
