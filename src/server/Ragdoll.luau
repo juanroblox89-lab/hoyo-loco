@@ -34,10 +34,10 @@ local function prepararPersonaje(char: Model)
 			r.Attachment0 = a0
 			r.Attachment1 = a1
 			r.LimitsEnabled = true
-			r.UpperAngle = if m.Name:find("Neck") then 35 else 70
+			r.UpperAngle = if m.Name:find("Neck") then 20 else 40
 			r.TwistLimitsEnabled = true
-			r.TwistLowerAngle = -45
-			r.TwistUpperAngle = 45
+			r.TwistLowerAngle = -20
+			r.TwistUpperAngle = 20
 			r.Enabled = false
 			r.Parent = m.Parent
 		end
@@ -62,6 +62,25 @@ local function aplicar(char: Model, activo: boolean)
 			d.Enabled = not activo
 		elseif d:IsA("BallSocketConstraint") and d.Name:sub(1, 10) == "RagRotula_" then
 			d.Enabled = activo
+		elseif d:IsA("BallSocketConstraint") then
+			-- Rótulas que trae el avatar nuevo: límites más cortos mientras está tumbado,
+			-- para que caiga limpio y no como fideo. Al levantarse se restauran.
+			if activo then
+				if d:GetAttribute("LimOrig") == nil then
+					d:SetAttribute("LimOrig", d.LimitsEnabled)
+					d:SetAttribute("AngOrig", d.UpperAngle)
+					d:SetAttribute("TwistOrig", d.TwistLimitsEnabled)
+				end
+				d.LimitsEnabled = true
+				d.UpperAngle = if d.Name:find("Neck") then 20 else 40
+				d.TwistLimitsEnabled = true
+				d.TwistLowerAngle = -20
+				d.TwistUpperAngle = 20
+			elseif d:GetAttribute("LimOrig") ~= nil then
+				d.LimitsEnabled = d:GetAttribute("LimOrig")
+				d.UpperAngle = d:GetAttribute("AngOrig")
+				d.TwistLimitsEnabled = d:GetAttribute("TwistOrig")
+			end
 		end
 	end
 	for _, p in partesQueChocan(char) do

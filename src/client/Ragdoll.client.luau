@@ -1,11 +1,10 @@
 -- Lado cliente del ragdoll: el personaje local es físico del cliente, así que aquí
--- se cambia el estado del Humanoid y se aplica el impulso con un giro para que se vea gracioso.
+-- se cambia el estado del Humanoid y se aplica el impulso (sin giros al azar: caída limpia).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Nombres = require(ReplicatedStorage:WaitForChild("Compartido"):WaitForChild("Nombres"))
 
 local jugador = Players.LocalPlayer
-local rng = Random.new()
 
 local function conectar(char: Model)
 	local hum = char:WaitForChild("Humanoid") :: Humanoid
@@ -18,7 +17,6 @@ local function conectar(char: Model)
 			local impulso = char:GetAttribute(Nombres.AtributoImpulso)
 			if typeof(impulso) == "Vector3" and impulso.Magnitude > 0 then
 				raiz.AssemblyLinearVelocity = impulso
-				raiz.AssemblyAngularVelocity = Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(-6, 6), rng:NextNumber(-8, 8))
 			end
 		else
 			hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, true)

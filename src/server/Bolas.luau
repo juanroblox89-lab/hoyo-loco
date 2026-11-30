@@ -85,7 +85,7 @@ function Bolas.crear(jugador: Player, posicion: Vector3, copa: BasePart)
 			if v.Magnitude >= Config.RagdollBolaVelocidad and not Ragdoll.estaTumbado(char) then
 				local plano = Vector3.new(v.X, 0, v.Z)
 				local dir = if plano.Magnitude > 0.1 then plano.Unit else Vector3.xAxis
-				Ragdoll.tumbar(char, Config.RagdollBolaDuracion, dir * Config.RagdollBolaFuerza + Vector3.new(0, 38, 0))
+				Ragdoll.tumbar(char, Config.RagdollBolaDuracion, dir * Config.RagdollBolaFuerza + Vector3.new(0, 22, 0))
 			end
 			return
 		end

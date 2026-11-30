@@ -47,7 +47,7 @@ remEmpujar.OnServerEvent:Connect(function(jugador)
 			local hacia = r.Position - raiz.Position
 			local plano = Vector3.new(hacia.X, 0, hacia.Z)
 			if plano.Magnitude <= Config.EmpujeAlcance and plano.Magnitude > 0.1 and plano.Unit:Dot(frente) > 0.4 then
-				Ragdoll.tumbar(c, Config.EmpujeDuracion, plano.Unit * Config.EmpujeFuerza + Vector3.new(0, 30, 0))
+				Ragdoll.tumbar(c, Config.EmpujeDuracion, plano.Unit * Config.EmpujeFuerza + Vector3.new(0, 20, 0))
 			end
 		end
 	end
@@ -67,7 +67,7 @@ remTirarse.OnServerEvent:Connect(function(jugador, motivo, velocidad)
 	ultimoTirarse[jugador] = ahora
 	local raiz = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local frente = if raiz then raiz.CFrame.LookVector else Vector3.zero
-	Ragdoll.tumbar(char, Config.TirarseDuracion, Vector3.new(frente.X, 0, frente.Z) * 35 + Vector3.new(0, 25, 0))
+	Ragdoll.tumbar(char, Config.TirarseDuracion, Vector3.new(frente.X, 0, frente.Z) * 20 + Vector3.new(0, 12, 0))
 end)
 
 Players.PlayerRemoving:Connect(function(j)
