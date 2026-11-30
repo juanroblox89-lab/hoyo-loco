@@ -180,6 +180,36 @@ local function poseGolpe(k: number): Pose -- k: 1 al empezar, 0 al terminar
 	}
 end
 
+-- Podio: el 1.º salta con los dos brazos arriba, el 2.º saluda, el 3.º aplaude.
+local function poseCelebra(puesto: number, t: number): Pose
+	if puesto == 1 then
+		local s = math.abs(math.sin(t * 6))
+		return {
+			LeftShoulder = CFrame.Angles(2.8, 0, -0.25 - 0.15 * s),
+			RightShoulder = CFrame.Angles(2.8, 0, 0.25 + 0.15 * s),
+			LeftElbow = CFrame.Angles(0.3 * s, 0, 0),
+			RightElbow = CFrame.Angles(0.3 * s, 0, 0),
+			Waist = CFrame.Angles(0.1 * s, 0, 0),
+			Neck = CFrame.Angles(0.25, 0, 0),
+		}
+	elseif puesto == 2 then
+		local s = math.sin(t * 8)
+		return {
+			RightShoulder = CFrame.Angles(2.6, 0, 0.3 + 0.35 * s),
+			RightElbow = CFrame.Angles(0.4, 0, 0),
+			Waist = CFrame.Angles(0, 0.15 * s, 0),
+		}
+	else
+		local s = (math.sin(t * 14) + 1) / 2
+		return {
+			LeftShoulder = CFrame.Angles(1.3, 0, 0.5 * s - 0.1),
+			RightShoulder = CFrame.Angles(1.3, 0, -0.5 * s + 0.1),
+			LeftElbow = CFrame.Angles(0.6, 0, 0),
+			RightElbow = CFrame.Angles(0.6, 0, 0),
+		}
+	end
+end
+
 local function articulaciones(char: Model): { [string]: any }
 	local cache = {}
 	for _, d in char:GetDescendants() do
@@ -242,6 +272,10 @@ RunService.PreSimulation:Connect(function()
 			aplicarPose(char, poseTirarse(valor, t))
 		elseif tipo == "Empujar" then
 			aplicarPose(char, poseEmpujar(valor, t))
+		end
+		local celebra = char:GetAttribute(Nombres.AtributoCelebra)
+		if typeof(celebra) == "number" then
+			aplicarPose(char, poseCelebra(celebra, t))
 		end
 		local hasta = char:GetAttribute(Nombres.AtributoEmpujeHasta)
 		if typeof(hasta) == "number" and ahoraServidor < hasta then

@@ -163,7 +163,7 @@ local function jugarHoyo(n: number, total: number, hoyo: Model)
 		local puesto = #llegaron
 		local pts = Config.PuntosPorPuesto[puesto] or Config.PuntosPorPuesto[#Config.PuntosPorPuesto]
 		puntosDe(jugador).Value += pts
-		remEstado:FireAllClients({ fase = "Llegada", jugador = jugador.DisplayName, puesto = puesto, tiros = tiros, puntos = pts })
+		remEstado:FireAllClients({ fase = "Llegada", jugador = jugador.DisplayName, userId = jugador.UserId, puesto = puesto, tiros = tiros, puntos = pts, copa = copa.Position })
 	end)
 
 	for i, j in jugadores do
@@ -218,7 +218,16 @@ while true do
 			task.wait(Config.PausaEntreHoyos)
 		end
 	end
+	-- Los tres primeros festejan en el podio (pose en Acciones.client.luau)
+	local orden = Players:GetPlayers()
+	table.sort(orden, function(a, b) return puntosDe(a).Value > puntosDe(b).Value end)
+	for i, j in orden do
+		if i <= 3 and j.Character then j.Character:SetAttribute(Nombres.AtributoCelebra, i) end
+	end
 	anunciar({ fase = "Podio", tabla = tabla(), fin = workspace:GetServerTimeNow() + Config.DuracionPodio })
 	task.wait(Config.DuracionPodio)
+	for _, j in Players:GetPlayers() do
+		if j.Character then j.Character:SetAttribute(Nombres.AtributoCelebra, nil) end
+	end
 	for _, j in Players:GetPlayers() do Entrenamiento.llevarAlLobby(j) end
 end

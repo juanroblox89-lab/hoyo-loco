@@ -10,6 +10,7 @@ return {
 	AtributoCargaTipo = "CargaTipo", -- en el personaje: "Empujar" | "Tirarse" | nil
 	AtributoCargaValor = "CargaValor", -- 0..1
 	AtributoEmpujeHasta = "EmpujeHasta", -- hora del servidor hasta la que dura el golpe de brazos
+	AtributoCelebra = "Celebra", -- en el personaje durante el podio: 1, 2 o 3
 	CarpetaCajas = "Cajas", -- Workspace.Cajas
 	AtributoObjeto = "Objeto", -- en el jugador: Iman | Humo | Rafaga | Congelar | nil
 
