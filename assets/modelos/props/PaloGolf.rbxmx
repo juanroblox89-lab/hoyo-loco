@@ -1,0 +1,626 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox version="4">
+  <Item class="Model" referent="Club">
+    <Properties>
+      <string name="Name">PaloGolf</string>
+      <Ref name="PrimaryPart">Handle</Ref>
+    </Properties>
+    <Item class="Part" referent="Handle">
+      <Properties>
+        <string name="Name">Handle</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.27</X>
+          <Y>0.62</Y>
+          <Z>0.27</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4287901759</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+        <CoordinateFrame name="PivotOffset">
+          <X>0.24</X>
+          <Y>-2.245</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+      </Properties>
+      <Item class="SpecialMesh" referent="M_Handle">
+        <Properties>
+          <string name="Name">Forma</string>
+          <token name="MeshType">4</token>
+          <Vector3 name="Scale">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="TapaMango">
+      <Properties>
+        <string name="Name">TapaMango</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>0.32</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.29</X>
+          <Y>0.16</Y>
+          <Z>0.29</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4294956658</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+      </Properties>
+      <Item class="SpecialMesh" referent="M_TapaMango">
+        <Properties>
+          <string name="Name">Forma</string>
+          <token name="MeshType">3</token>
+          <Vector3 name="Scale">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+      <Item class="Weld" referent="W_TapaMango">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">TapaMango</Ref>
+          <CoordinateFrame name="C0">
+            <X>0</X>
+            <Y>0.32</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="AroMango">
+      <Properties>
+        <string name="Name">AroMango</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-0.25</Y>
+          <Z>0</Z>
+          <R00>0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.07</X>
+          <Y>0.29</Y>
+          <Z>0.29</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4294956658</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+        <token name="shape">2</token>
+      </Properties>
+      <Item class="Weld" referent="W_AroMango">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">AroMango</Ref>
+          <CoordinateFrame name="C0">
+            <X>0</X>
+            <Y>-0.25</Y>
+            <Z>0</Z>
+            <R00>0</R00>
+            <R01>-1</R01>
+            <R02>0</R02>
+            <R10>1</R10>
+            <R11>0</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="Varilla">
+      <Properties>
+        <string name="Name">Varilla</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-1.05</Y>
+          <Z>0</Z>
+          <R00>0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>1.73</X>
+          <Y>0.113</Y>
+          <Z>0.113</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4292534502</Color3uint8>
+        <token name="Material">1040</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+        <token name="shape">2</token>
+      </Properties>
+      <Item class="Weld" referent="W_Varilla">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">Varilla</Ref>
+          <CoordinateFrame name="C0">
+            <X>0</X>
+            <Y>-1.05</Y>
+            <Z>0</Z>
+            <R00>0</R00>
+            <R01>-1</R01>
+            <R02>0</R02>
+            <R10>1</R10>
+            <R11>0</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="Casquillo">
+      <Properties>
+        <string name="Name">Casquillo</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>-1.87</Y>
+          <Z>0</Z>
+          <R00>0</R00>
+          <R01>-1</R01>
+          <R02>0</R02>
+          <R10>1</R10>
+          <R11>0</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.23</X>
+          <Y>0.18</Y>
+          <Z>0.18</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4283253085</Color3uint8>
+        <token name="Material">1040</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+        <token name="shape">2</token>
+      </Properties>
+      <Item class="Weld" referent="W_Casquillo">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">Casquillo</Ref>
+          <CoordinateFrame name="C0">
+            <X>0</X>
+            <Y>-1.87</Y>
+            <Z>0</Z>
+            <R00>0</R00>
+            <R01>-1</R01>
+            <R02>0</R02>
+            <R10>1</R10>
+            <R11>0</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="Cabeza">
+      <Properties>
+        <string name="Name">Cabeza</string>
+        <CoordinateFrame name="CFrame">
+          <X>0.24</X>
+          <Y>-2.05</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>1.02</X>
+          <Y>0.39</Y>
+          <Z>0.56</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4292558651</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+      </Properties>
+      <Item class="SpecialMesh" referent="M_Cabeza">
+        <Properties>
+          <string name="Name">Forma</string>
+          <token name="MeshType">3</token>
+          <Vector3 name="Scale">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+      <Item class="Weld" referent="W_Cabeza">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">Cabeza</Ref>
+          <CoordinateFrame name="C0">
+            <X>0.24</X>
+            <Y>-2.05</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="CaraImpacto">
+      <Properties>
+        <string name="Name">CaraImpacto</string>
+        <CoordinateFrame name="CFrame">
+          <X>0.29</X>
+          <Y>-2.035</Y>
+          <Z>-0.184</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.79</X>
+          <Y>0.29</Y>
+          <Z>0.26</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4294037400</Color3uint8>
+        <token name="Material">1040</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+      </Properties>
+      <Item class="SpecialMesh" referent="M_CaraImpacto">
+        <Properties>
+          <string name="Name">Forma</string>
+          <token name="MeshType">3</token>
+          <Vector3 name="Scale">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+      <Item class="Weld" referent="W_CaraImpacto">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">CaraImpacto</Ref>
+          <CoordinateFrame name="C0">
+            <X>0.29</X>
+            <Y>-2.035</Y>
+            <Z>-0.184</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="MarcaSuperior">
+      <Properties>
+        <string name="Name">MarcaSuperior</string>
+        <CoordinateFrame name="CFrame">
+          <X>0.3</X>
+          <Y>-1.871</Y>
+          <Z>0.02</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.37</X>
+          <Y>0.065</Y>
+          <Z>0.23</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4294956658</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+      </Properties>
+      <Item class="SpecialMesh" referent="M_MarcaSuperior">
+        <Properties>
+          <string name="Name">Forma</string>
+          <token name="MeshType">3</token>
+          <Vector3 name="Scale">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+      <Item class="Weld" referent="W_MarcaSuperior">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">MarcaSuperior</Ref>
+          <CoordinateFrame name="C0">
+            <X>0.3</X>
+            <Y>-1.871</Y>
+            <Z>0.02</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="RanuraA">
+      <Properties>
+        <string name="Name">RanuraA</string>
+        <CoordinateFrame name="CFrame">
+          <X>0.22</X>
+          <Y>-2.009</Y>
+          <Z>-0.307</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.23</X>
+          <Y>0.02</Y>
+          <Z>0.038</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4286926400</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+      </Properties>
+      <Item class="SpecialMesh" referent="M_RanuraA">
+        <Properties>
+          <string name="Name">Forma</string>
+          <token name="MeshType">3</token>
+          <Vector3 name="Scale">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+      <Item class="Weld" referent="W_RanuraA">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">RanuraA</Ref>
+          <CoordinateFrame name="C0">
+            <X>0.22</X>
+            <Y>-2.009</Y>
+            <Z>-0.307</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="RanuraB">
+      <Properties>
+        <string name="Name">RanuraB</string>
+        <CoordinateFrame name="CFrame">
+          <X>0.22</X>
+          <Y>-2.067</Y>
+          <Z>-0.308</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <Vector3 name="size">
+          <X>0.23</X>
+          <Y>0.02</Y>
+          <Z>0.03</Z>
+        </Vector3>
+        <Color3uint8 name="Color3uint8">4286926400</Color3uint8>
+        <token name="Material">272</token>
+        <bool name="Anchored">false</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <bool name="CanQuery">false</bool>
+        <bool name="CastShadow">false</bool>
+        <bool name="Massless">true</bool>
+      </Properties>
+      <Item class="SpecialMesh" referent="M_RanuraB">
+        <Properties>
+          <string name="Name">Forma</string>
+          <token name="MeshType">3</token>
+          <Vector3 name="Scale">
+            <X>1</X>
+            <Y>1</Y>
+            <Z>1</Z>
+          </Vector3>
+        </Properties>
+      </Item>
+      <Item class="Weld" referent="W_RanuraB">
+        <Properties>
+          <string name="Name">Union</string>
+          <Ref name="Part0">Handle</Ref>
+          <Ref name="Part1">RanuraB</Ref>
+          <CoordinateFrame name="C0">
+            <X>0.22</X>
+            <Y>-2.067</Y>
+            <Z>-0.308</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Part" referent="AnilloGrip_0"><Properties><string name="Name">AnilloGrip_0</string><CoordinateFrame name="CFrame"><X>0</X><Y>-0.16</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.033</X><Y>0.293</Y><Z>0.293</Z></Vector3><Color3uint8 name="Color3uint8">4291183947</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_AnilloGrip_0"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">AnilloGrip_0</Ref><CoordinateFrame name="C0"><X>0</X><Y>-0.16</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="AnilloGrip_1"><Properties><string name="Name">AnilloGrip_1</string><CoordinateFrame name="CFrame"><X>0</X><Y>-0.075</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.033</X><Y>0.293</Y><Z>0.293</Z></Vector3><Color3uint8 name="Color3uint8">4293814879</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_AnilloGrip_1"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">AnilloGrip_1</Ref><CoordinateFrame name="C0"><X>0</X><Y>-0.075</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="AnilloGrip_2"><Properties><string name="Name">AnilloGrip_2</string><CoordinateFrame name="CFrame"><X>0</X><Y>0.01</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.033</X><Y>0.293</Y><Z>0.293</Z></Vector3><Color3uint8 name="Color3uint8">4291183947</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_AnilloGrip_2"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">AnilloGrip_2</Ref><CoordinateFrame name="C0"><X>0</X><Y>0.01</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="AnilloGrip_3"><Properties><string name="Name">AnilloGrip_3</string><CoordinateFrame name="CFrame"><X>0</X><Y>0.095</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.033</X><Y>0.293</Y><Z>0.293</Z></Vector3><Color3uint8 name="Color3uint8">4293814879</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_AnilloGrip_3"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">AnilloGrip_3</Ref><CoordinateFrame name="C0"><X>0</X><Y>0.095</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="AnilloGrip_4"><Properties><string name="Name">AnilloGrip_4</string><CoordinateFrame name="CFrame"><X>0</X><Y>0.18</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.033</X><Y>0.293</Y><Z>0.293</Z></Vector3><Color3uint8 name="Color3uint8">4291183947</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_AnilloGrip_4"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">AnilloGrip_4</Ref><CoordinateFrame name="C0"><X>0</X><Y>0.18</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="AnilloGrip_5"><Properties><string name="Name">AnilloGrip_5</string><CoordinateFrame name="CFrame"><X>0</X><Y>0.265</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.033</X><Y>0.293</Y><Z>0.293</Z></Vector3><Color3uint8 name="Color3uint8">4293814879</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_AnilloGrip_5"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">AnilloGrip_5</Ref><CoordinateFrame name="C0"><X>0</X><Y>0.265</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="BandaVarilla"><Properties><string name="Name">BandaVarilla</string><CoordinateFrame name="CFrame"><X>0</X><Y>-0.39</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.2</X><Y>0.143</Y><Z>0.143</Z></Vector3><Color3uint8 name="Color3uint8">4292035916</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_BandaVarilla"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">BandaVarilla</Ref><CoordinateFrame name="C0"><X>0</X><Y>-0.39</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="AnilloLaton"><Properties><string name="Name">AnilloLaton</string><CoordinateFrame name="CFrame"><X>0</X><Y>-1.79</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.065</X><Y>0.188</Y><Z>0.188</Z></Vector3><Color3uint8 name="Color3uint8">4294362216</Color3uint8><token name="Material">1040</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="shape">2</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="Weld" referent="W_AnilloLaton"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">AnilloLaton</Ref><CoordinateFrame name="C0"><X>0</X><Y>-1.79</Y><Z>0</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="SuelaPulida"><Properties><string name="Name">SuelaPulida</string><CoordinateFrame name="CFrame"><X>0.29</X><Y>-2.171</Y><Z>0.026</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.85</X><Y>0.132</Y><Z>0.48</Z></Vector3><Color3uint8 name="Color3uint8">4283976547</Color3uint8><token name="Material">1040</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="SpecialMesh" referent="M_SuelaPulida"><Properties><string name="Name">Forma</string><token name="MeshType">3</token><Vector3 name="Scale"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item><Item class="Weld" referent="W_SuelaPulida"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">SuelaPulida</Ref><CoordinateFrame name="C0"><X>0.29</X><Y>-2.171</Y><Z>0.026</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="InsertoTrasero"><Properties><string name="Name">InsertoTrasero</string><CoordinateFrame name="CFrame"><X>0.32</X><Y>-2.009</Y><Z>0.229</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.61</X><Y>0.18</Y><Z>0.145</Z></Vector3><Color3uint8 name="Color3uint8">4294948206</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="SpecialMesh" referent="M_InsertoTrasero"><Properties><string name="Name">Forma</string><token name="MeshType">3</token><Vector3 name="Scale"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item><Item class="Weld" referent="W_InsertoTrasero"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">InsertoTrasero</Ref><CoordinateFrame name="C0"><X>0.32</X><Y>-2.009</Y><Z>0.229</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="LineaMira"><Properties><string name="Name">LineaMira</string><CoordinateFrame name="CFrame"><X>0.34</X><Y>-1.837</Y><Z>0.035</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.062</X><Y>0.021</Y><Z>0.19</Z></Vector3><Color3uint8 name="Color3uint8">4284953667</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="SpecialMesh" referent="M_LineaMira"><Properties><string name="Name">Forma</string><token name="MeshType">3</token><Vector3 name="Scale"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item><Item class="Weld" referent="W_LineaMira"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">LineaMira</Ref><CoordinateFrame name="C0"><X>0.34</X><Y>-1.837</Y><Z>0.035</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="Estria_0"><Properties><string name="Name">Estria_0</string><CoordinateFrame name="CFrame"><X>0.33</X><Y>-1.982</Y><Z>-0.311</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.37</X><Y>0.017</Y><Z>0.02</Z></Vector3><Color3uint8 name="Color3uint8">4284828762</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="SpecialMesh" referent="M_Estria_0"><Properties><string name="Name">Forma</string><token name="MeshType">3</token><Vector3 name="Scale"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item><Item class="Weld" referent="W_Estria_0"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">Estria_0</Ref><CoordinateFrame name="C0"><X>0.33</X><Y>-1.982</Y><Z>-0.311</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="Estria_1"><Properties><string name="Name">Estria_1</string><CoordinateFrame name="CFrame"><X>0.33</X><Y>-2.036</Y><Z>-0.311</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.47</X><Y>0.017</Y><Z>0.02</Z></Vector3><Color3uint8 name="Color3uint8">4284828762</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="SpecialMesh" referent="M_Estria_1"><Properties><string name="Name">Forma</string><token name="MeshType">3</token><Vector3 name="Scale"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item><Item class="Weld" referent="W_Estria_1"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">Estria_1</Ref><CoordinateFrame name="C0"><X>0.33</X><Y>-2.036</Y><Z>-0.311</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+    <Item class="Part" referent="Estria_2"><Properties><string name="Name">Estria_2</string><CoordinateFrame name="CFrame"><X>0.33</X><Y>-2.094</Y><Z>-0.311</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>0.37</X><Y>0.017</Y><Z>0.02</Z></Vector3><Color3uint8 name="Color3uint8">4284828762</Color3uint8><token name="Material">272</token><token name="TopSurface">0</token><token name="BottomSurface">0</token><bool name="Anchored">false</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="CastShadow">false</bool><bool name="Massless">true</bool></Properties><Item class="SpecialMesh" referent="M_Estria_2"><Properties><string name="Name">Forma</string><token name="MeshType">3</token><Vector3 name="Scale"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item><Item class="Weld" referent="W_Estria_2"><Properties><string name="Name">Union</string><Ref name="Part0">Handle</Ref><Ref name="Part1">Estria_2</Ref><CoordinateFrame name="C0"><X>0.33</X><Y>-2.094</Y><Z>-0.311</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame></Properties></Item></Item>
+  </Item>
+</roblox>
