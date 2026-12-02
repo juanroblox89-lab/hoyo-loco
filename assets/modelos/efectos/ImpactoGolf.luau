@@ -5,7 +5,34 @@ local ImpactoGolf = {}
 local crema = Color3.fromRGB(255, 237, 176)
 local coral = Color3.fromRGB(255, 109, 87)
 
+local function lineasDeGolpe(foco, punto, direccion)
+	local lateral = Vector3.yAxis:Cross(direccion)
+	if lateral.Magnitude < 0.01 then lateral = Vector3.xAxis else lateral = lateral.Unit end
+	for i = -2, 2 do
+		local rumbo = (direccion * 0.85 + lateral * (i * 0.28) + Vector3.yAxis * (0.28 + math.abs(i) * 0.13)).Unit
+		local linea = Instance.new("Part")
+		linea.Name = "LineaImpactoGolf"
+		linea.Size = Vector3.new(0.085, 0.085, 0.58 + (2 - math.abs(i)) * 0.12)
+		linea.CFrame = CFrame.lookAt(punto + rumbo * 0.45, punto + rumbo * 1.45)
+		linea.Color = if i % 2 == 0 then crema else coral
+		linea.Material = Enum.Material.Neon
+		linea.Anchored = true
+		linea.CanCollide = false
+		linea.CanTouch = false
+		linea.CanQuery = false
+		linea.CastShadow = false
+		linea.Parent = foco
+		local final = punto + rumbo * (2.1 - math.abs(i) * 0.14)
+		TweenService:Create(linea, TweenInfo.new(0.21, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			CFrame = CFrame.lookAt(final, final + rumbo),
+			Size = Vector3.new(0.025, 0.025, 0.34),
+			Transparency = 1,
+		}):Play()
+	end
+end
+
 function ImpactoGolf.Mostrar(punto, direccion)
+	direccion = if direccion.Magnitude > 0.01 then direccion.Unit else Vector3.zAxis
 	local foco = Instance.new("Part")
 	foco.Name = "ImpactoGolf"
 	foco.Size = Vector3.one * 0.1
@@ -33,7 +60,8 @@ function ImpactoGolf.Mostrar(punto, direccion)
 	chispas.Parent = foco
 
 	local guia = Instance.new("BillboardGui")
-	guia.Size = UDim2.fromScale(2.2, 2.2)
+	guia.Size = UDim2.fromScale(3, 3)
+	guia.StudsOffsetWorldSpace = Vector3.new(0, 0.10, 0)
 	guia.LightInfluence = 0
 	guia.MaxDistance = 100
 	guia.Parent = foco
@@ -62,9 +90,10 @@ function ImpactoGolf.Mostrar(punto, direccion)
 
 	-- Debris garantiza la limpieza incluso si se cancela un Tween o desaparece el avatar.
 	foco.Parent = workspace
-	Debris:AddItem(foco, 0.4)
-	chispas:Emit(10)
-	local salida = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	Debris:AddItem(foco, 0.48)
+	chispas:Emit(14)
+	lineasDeGolpe(foco, punto, direccion)
+	local salida = TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenService:Create(aro, salida, {Size = UDim2.fromScale(0.95, 0.95)}):Play()
 	TweenService:Create(borde, salida, {Transparency = 1}):Play()
 	TweenService:Create(flash, TweenInfo.new(0.1), {Size = UDim2.fromScale(0.43, 0.43), BackgroundTransparency = 1}):Play()

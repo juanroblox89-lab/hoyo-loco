@@ -249,14 +249,73 @@ function SwingGolf.Preparar(personaje, plantilla)
 		return activo ~= nil
 	end
 
+	local carga
+	local function puedeAnimar()
+		return not destruido and personaje.Parent and handle.Parent and humanoid.Health > 0
+			and not personaje:GetAttribute("Ragdoll")
+	end
+
+	local function terminarCarga(restaurar)
+		local previa = carga
+		if not previa then return nil end
+		carga = nil
+		previa.conexion:Disconnect()
+		if restaurar then
+			for junta, pose in pairs(previa.antes) do
+				if junta.Parent then junta.Transform = pose end
+			end
+		end
+		return previa
+	end
+
+	-- nil espera brevemente el tiro; si no llega, devuelve el palo a reposo.
+	function estado:Cargar(potencia)
+		if potencia == nil then
+			if carga and carga.objetivo ~= nil then
+				carga.objetivo = nil
+				carga.tiempoSoltado = 0
+			end
+			return
+		end
+		if activo or not puedeAnimar() then return end
+		potencia = math.clamp(potencia, 0, 1)
+		if carga then carga.objetivo = potencia; return end
+		local sesion = {objetivo = potencia, nivel = 0, edad = 0, antes = {}, pose = {}}
+		for junta in pairs(canales) do sesion.antes[junta] = junta.Transform end
+		carga = sesion
+		sesion.conexion = RunService.PreSimulation:Connect(function(dt)
+			if not puedeAnimar() then terminarCarga(true); return end
+			sesion.edad += dt
+			local peso = suave(sesion.edad / 0.16)
+			if sesion.objetivo ~= nil then
+				sesion.nivel += (sesion.objetivo - sesion.nivel) * (1 - math.exp(-dt * 22))
+			else
+				sesion.tiempoSoltado += dt
+				peso *= 1 - suave((sesion.tiempoSoltado - 0.24) / 0.17)
+				if peso <= 0 then terminarCarga(true); return end
+			end
+			local t = SUBIDA * (0.12 + 0.88 * sesion.nivel)
+			local ajustes = {}
+			for junta, canal in pairs(canales) do
+				if junta.Parent then ajustes[junta] = sesion.antes[junta]:Lerp(poseDelMotor(junta, canal, t), peso) end
+			end
+			if ajustes[union] then sostenerConIzquierda(ajustes, peso) end
+			for junta, pose in pairs(ajustes) do junta.Transform = pose end
+			sesion.pose = ajustes
+		end)
+	end
+
 	-- blanco describe la bola al salir: Centro, Radio y Direccion. Nunca toca su física.
 	function estado:Reproducir(blanco, onImpacto)
-		if destruido or activo or humanoid.Health <= 0 then return false end
+		if activo or not puedeAnimar() then return false end
+		local previa = terminarCarga(false)
 		local objetivo = blanco and (blanco.Centro - blanco.Direccion * blanco.Radio)
 		local yaSalio = blanco and blanco.YaSalio
 		local inicio = if yaSalio then SUBIDA else 0
 		local sesion = {t = inicio, tiempoVisible = 0, cruzo = false, antes = {}}
-		for junta in pairs(canales) do sesion.antes[junta] = junta.Transform end
+		for junta in pairs(canales) do
+			sesion.antes[junta] = if previa then previa.antes[junta] else junta.Transform
+		end
 		activo = sesion
 		sesion.conexion = RunService.PreSimulation:Connect(function(dt)
 			if not personaje.Parent or not handle.Parent or humanoid.Health <= 0 or personaje:GetAttribute("Ragdoll") then
@@ -283,6 +342,13 @@ function SwingGolf.Preparar(personaje, plantilla)
 			end
 			local pesoAgarre = suave(sesion.tiempoVisible / 0.11) * suave((SOLTAR_AGARRE - t) / 0.12)
 			if pesoAgarre > 0 and ajustes[union] then sostenerConIzquierda(ajustes, pesoAgarre) end
+			local enlace = if previa and not cruza then suave(sesion.tiempoVisible / 0.085) else 1
+			if enlace < 1 then
+				for junta, pose in pairs(ajustes) do
+					local origen = previa.pose[junta] or previa.antes[junta]
+					if origen then ajustes[junta] = origen:Lerp(pose, enlace) end
+				end
+			end
 			for junta, pose in pairs(ajustes) do junta.Transform = pose end
 			if cruza then
 				sesion.cruzo = true
@@ -298,6 +364,7 @@ function SwingGolf.Preparar(personaje, plantilla)
 
 	function estado:Destruir()
 		destruido = true
+		terminarCarga(true)
 		detener()
 		palo:Destroy()
 	end

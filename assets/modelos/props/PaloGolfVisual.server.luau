@@ -19,6 +19,7 @@ local function desmontar(jugador, personaje)
 	local info = montajes[jugador.UserId]
 	if not info or (personaje and info.personaje ~= personaje) then return end
 	montajes[jugador.UserId] = nil
+	if info.cargaVisual then info.cargaVisual:Disconnect() end
 	if info.control then info.control:Destruir() end
 end
 
@@ -34,6 +35,14 @@ local function montar(jugador, personaje)
 		if not mano or not personaje:WaitForChild("HumanoidRootPart", 10) then return end
 		if montajes[jugador.UserId] ~= info or not personaje.Parent then return end
 		info.control = SwingGolf.Preparar(personaje, plantilla)
+		if info.control and jugador == Players.LocalPlayer then
+			local function actualizarCarga()
+				local potencia = personaje:GetAttribute("CargaGolfVisual")
+				info.control:Cargar(if typeof(potencia) == "number" then potencia else nil)
+			end
+			info.cargaVisual = personaje:GetAttributeChangedSignal("CargaGolfVisual"):Connect(actualizarCarga)
+			actualizarCarga()
+		end
 	end)
 end
 
@@ -54,11 +63,29 @@ Players.PlayerRemoving:Connect(function(jugador)
 end)
 for _, jugador in ipairs(Players:GetPlayers()) do observar(jugador) end
 
--- El servidor aún no publica "tiro aceptado". Detecta sólo un salto de velocidad
--- desde reposo cerca del dueño. Es una aproximación visual, no una validación del tiro.
 local bolas = workspace:WaitForChild(Nombres.CarpetaBolas)
+local avisoImpacto
+local function conectarAviso(objeto)
+	if avisoImpacto or objeto.Name ~= "GolfImpactoVisual" or not objeto:IsA("RemoteEvent") then return end
+	avisoImpacto = objeto.OnClientEvent:Connect(function(id, centro, direccion, radio)
+		if typeof(id) ~= "number" or typeof(centro) ~= "Vector3" or typeof(direccion) ~= "Vector3"
+			or typeof(radio) ~= "number" or direccion.Magnitude < 0.01 then return end
+		direccion = direccion.Unit
+		ImpactoGolf.Mostrar(centro - direccion * radio, direccion)
+		local info = montajes[id]
+		if info and info.control then
+			info.control:Reproducir({ Centro = centro, Direccion = direccion, Radio = radio, YaSalio = true })
+		end
+	end)
+end
+ReplicatedStorage.ChildAdded:Connect(conectarAviso)
+local avisoExistente = ReplicatedStorage:FindFirstChild("GolfImpactoVisual")
+if avisoExistente then conectarAviso(avisoExistente) end
+
+-- Si el lugar no emite la confirmación, conserva la detección visual anterior.
 local muestras = setmetatable({}, { __mode = "k" })
 RunService.Heartbeat:Connect(function()
+	if avisoImpacto then return end
 	local ahora = os.clock()
 	for _, bola in ipairs(bolas:GetChildren()) do
 		if not bola:IsA("BasePart") then continue end
