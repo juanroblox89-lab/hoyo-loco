@@ -49,6 +49,23 @@ try {
         $null = $folder.AppendChild($m)
     }
 
+    # Separado de Hoyos: los decorados no amplían los límites para generar cajas.
+    if ($world.SelectSingleNode("Item[Properties/string[@name='Name']='PaisajeVivo']")) { throw 'Workspace.PaisajeVivo ya existe.' }
+    $vistas = $world.AppendChild((Contenedor 'Folder' 'PaisajeVivo' 'PrincipalPaisajeVivo'))
+    foreach ($nombre in 'Vista_IslaCaramelo','Vista_CanonRebote','Vista_JardinLuna','Vista_Lobby','Vista_Vecindarios') {
+        $m = $campo.SelectSingleNode("Item[@class='Model'][Properties/string[@name='Name']='$nombre']")
+        if (-not $m) { throw "Falta el decorado: $nombre" }
+        $piezas = @($m.SelectNodes(".//Item[@class='Part']"))
+        if (-not $piezas.Count) { throw "Decorado sin piezas: $nombre" }
+        foreach ($pieza in $piezas) {
+            foreach ($flag in 'CanCollide','CanTouch','CanQuery','CastShadow') {
+                if ($pieza.SelectSingleNode("Properties/bool[@name='$flag']").InnerText -ne 'false') { throw "Pieza decorativa con $flag activo: $nombre" }
+            }
+            if ($pieza.SelectSingleNode("Properties/bool[@name='Anchored']").InnerText -ne 'true') { throw "Pieza decorativa sin anclar: $nombre" }
+        }
+        $null = $vistas.AppendChild($m)
+    }
+
     $control = Source 'LocalScript' 'Control'
     $c = $control.InnerText.Replace("`r`n","`n")
     $antes = @'
@@ -105,7 +122,44 @@ RunService.RenderStepped:Connect(function()
 		dibujarTrayectoria(bola, potenciaActual(), d)
 '@
     $c = Cambiar $c $antes $despues 'carga y dirección de la guía'
+    $antes = @'
+local function mostrarObjeto()
+	local o = jugador:GetAttribute(Nombres.AtributoObjeto)
+	objetoTxt.Visible = o ~= nil
+	local tecla = if UserInputService.TouchEnabled then "tocar" else "Q"
+	objetoTxt.Text = if o then (NOMBRE_OBJETO[o] or o) .. "  __PUNTO_MEDIO__  " .. tecla else ""
+end
+'@
+    $antes = $antes.Replace('__PUNTO_MEDIO__', [string][char]0x00B7)
+    $despues = @'
+local tarjetaHabilidad = require(ReplicatedStorage:WaitForChild("Assets"):WaitForChild("ui"):WaitForChild("TarjetaHabilidad"))
+local actualizarFicha = tarjetaHabilidad.Montar(objetoTxt)
+local function mostrarObjeto()
+	actualizarFicha(jugador:GetAttribute(Nombres.AtributoObjeto))
+end
+'@
+    $c = Cambiar $c $antes $despues 'tarjeta de habilidad sobre el boton existente'
     $control.InnerText = $c
+
+    $partida = Source 'Script' 'Partida'
+    $p = $partida.InnerText.Replace("`r`n","`n")
+    $antes = @'
+	local usado = Objetos.usar(jugador)
+	if usado then
+		remEstado:FireAllClients({ fase = "Objeto", jugador = jugador.DisplayName, objeto = usado })
+	end
+'@
+    $despues = @'
+	local char = jugador.Character
+	local raiz = char and char:FindFirstChild("HumanoidRootPart")
+	local centro = if raiz and raiz:IsA("BasePart") then raiz.Position else nil
+	local usado = Objetos.usar(jugador)
+	if usado then
+		remEstado:FireAllClients({ fase = "Objeto", jugador = jugador.DisplayName, objeto = usado,
+			userId = jugador.UserId, centro = centro })
+	end
+'@
+    $partida.InnerText = Cambiar $p $antes $despues 'origen visual de la habilidad'
 
     $bolas = Source 'ModuleScript' 'Bolas'
     $b = $bolas.InnerText.Replace("`r`n","`n")
@@ -145,7 +199,7 @@ golfImpactoVisual.Parent = ReplicatedStorage
     $b = Cambiar $b $impulso ('local centroGolpe = e.bola.Position' + "`n`t" + $impulso + "`n`t" + 'golfImpactoVisual:FireAllClients(jugador.UserId, centroGolpe, plano, e.bola.Size.X / 2)') 'impacto tras validar tiro'
     $bolas.InnerText = $b
 
-    foreach ($nombre in 'RayosIman','EstiloCaricatura','PaloGolfVisual') {
+    foreach ($nombre in 'RayosIman','EfectosHabilidades','EstiloCaricatura','PaloGolfVisual','PaisajeVivo') {
         if ($doc.SelectSingleNode("//Item[@class='Script'][Properties/string[@name='Name']='$nombre']/Properties/token[@name='RunContext']").InnerText -ne '2') { throw "No quedó como script de cliente: $nombre" }
     }
     if ($CompiladorLuau) {
@@ -158,6 +212,29 @@ golfImpactoVisual.Parent = ReplicatedStorage
         }
         'Sintaxis Luau verificada para todos los scripts.'
     }
+    # Vista de edición: encuadra el pueblo y el recorrido sin tocar la cámara de juego.
+    if (-not $world.SelectSingleNode("Item[@class='Camera']") -and -not $world.SelectSingleNode("Properties/Ref[@name='CurrentCamera']")) {
+        $camera = Contenedor 'Camera' 'Camera' 'PrincipalCamaraVista'
+        # Cámara en (108, 96, 114), mirando hacia (37, 19, 10).
+        $bx = 71.0; $by = 77.0; $bz = 104.0
+        $n = [Math]::Sqrt($bx*$bx + $by*$by + $bz*$bz)
+        $bx /= $n; $by /= $n; $bz /= $n
+        $r = [Math]::Sqrt($bx*$bx + $bz*$bz)
+        $rx = $bz/$r; $rz = -$bx/$r
+        $ux = $by*$rz; $uy = $bz*$rx-$bx*$rz; $uz = -$by*$rx
+        $matriz = @($rx,$ux,$bx,0,$uy,$by,$rz,$uz,$bz)
+        $rotacion = for($i = 0; $i -lt 9; $i++) {
+            $eje = 'R'+[int][Math]::Floor($i/3)+($i%3)
+            '<{0}>{1}</{0}>' -f $eje,$matriz[$i].ToString('0.00000000',[Globalization.CultureInfo]::InvariantCulture)
+        }
+        $camera.SelectSingleNode('Properties').InnerXml += '<CoordinateFrame name="CFrame"><X>108</X><Y>96</Y><Z>114</Z>'+($rotacion -join '')+'</CoordinateFrame><float name="FieldOfView">48</float><token name="CameraType">5</token>'
+        $null = $world.AppendChild($camera)
+        $wprops = $world.SelectSingleNode('Properties')
+        if (-not $wprops) { $wprops = $world.PrependChild($doc.CreateElement('Properties')) }
+        $ref = $doc.CreateElement('Ref'); $ref.SetAttribute('name','CurrentCamera'); $ref.InnerText = 'PrincipalCamaraVista'
+        $null = $wprops.AppendChild($ref)
+    }
+
     # Guardar primero en temporal: no compartir una salida parcial y no pisar otra copia.
     $final = Join-Path $tmp 'Final.rbxlx'; $doc.Save($final)
     [IO.File]::Copy($final,$dest,$false)
