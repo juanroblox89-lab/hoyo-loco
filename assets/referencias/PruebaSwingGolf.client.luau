@@ -69,7 +69,9 @@ boton.Activated:Connect(function()
 	boton.Text = "Swing…"
 	prepararBola()
 	local inicio = bola.Position
+	local enVuelo = false
 	local arranco = control:Reproducir({ Centro = inicio, Direccion = direccion, Radio = bola.Size.X / 2 }, function(punto)
+		enVuelo = true
 		ImpactoGolf.Mostrar(punto, direccion)
 		local alto = inicio + direccion * 6 + Vector3.new(0, 2, 0)
 		local lejos = inicio + direccion * 13
@@ -80,8 +82,11 @@ boton.Activated:Connect(function()
 		subida.Completed:Wait()
 		bajada:Play()
 		bajada.Completed:Wait()
+		enVuelo = false
 	end)
-	if arranco then task.wait(1.15) end
+	if arranco then
+		repeat task.wait() until not control:Ocupado() and not enVuelo
+	end
 	prepararBola()
 	boton.Text = "Tirar"
 	ocupado = false

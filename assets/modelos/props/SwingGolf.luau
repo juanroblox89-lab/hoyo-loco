@@ -2,22 +2,31 @@
 local RunService = game:GetService("RunService")
 local SwingGolf = {}
 
-local PREPARADA = 0.16
-local IMPACTO = 0.25
-local FIN = 0.90
+local SUBIDA = 0.34
+local IMPACTO = 0.58
+local FIN = 1.30
+local SOLTAR_AGARRE = 1.02
+local function suave(t)
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
 local E = CFrame.identity
 local function r(x, y, z)
 	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
 end
 
--- Grados respecto a los ejes del padre: cintura, hombros, codos y agarre.
+-- Grados en los ejes del padre: cintura, hombro der./izq., codo der./izq., agarre y cuello.
+-- El torso cambia de dirección antes que las manos; la muñeca libera el palo al bajar.
 local poses = {
-	{0,          { 3,   4,  0}, {17,  0,  8}, {  6,  0, -6}, {-8,  0,  0}, {-10, 0, 0}, { 13,  0,  4}},
-	{PREPARADA,  {-5,  34, -9}, {-6, 23, 84}, { 20,-10, 10}, {-35, 0,  0}, {-18, 0, 0}, {-12,  4, 47}},
-	{IMPACTO,    { 8,  -8,  3}, {24, -8, 12}, { 17,  6,-17}, {-3,  0,  0}, {-16, 0, 0}, { 20,  0, 10}},
-	{0.42,       {-2, -39, 11}, {48,-24,-58}, { -5, 12,-30}, {-32, 0,  0}, {-24, 0, 0}, { 30,-18,-53}},
-	{0.55,       {-3, -36,  8}, {45,-20,-51}, { -6, 10,-23}, {-25, 0,  0}, {-21, 0, 0}, { 27,-13,-44}},
-	{FIN,        { 0,   0,  0}, { 0,  0,  0}, {  0,  0,  0}, { 0,  0,  0}, {  0, 0, 0}, {  0,  0,  0}},
+	{0,       {-12,   8,  -4}, {24,   4, -16}, {25,  -5,  17}, {10,0,0}, {20,0,0}, {-19,  2,   7}, { 7, -7,  2}},
+	{0.12,    {-14,  23,  -7}, {26,  -4,  -2}, {24,   0,  27}, {19,0,0}, {25,0,0}, {-24,  5,  17}, { 9,-20,  5}},
+	{SUBIDA,  { -7,  44,  -9}, {42, -21,  61}, {54,   5,  34}, {55,0,0}, {17,0,0}, {-58,-12,  46}, { 4,-35,  7}},
+	{0.43,    {-10,  16,  -4}, {37, -17,  37}, {45,   4,  33}, {42,0,0}, {21,0,0}, {-43,-10,  35}, { 7,-15,  3}},
+	{IMPACTO, {-17, -15,   5}, {19,   5, -17}, {24,   6,  17}, { 8,0,0}, {15,0,0}, { 10,  1,  -4}, { 8, 10, -4}},
+	{0.75,    { -6, -42,   8}, {58,  22, -53}, {55, -13,  -3}, {41,0,0}, {34,0,0}, { 48, 19, -43}, { 3, 20, -7}},
+	{0.94,    {  1, -48,   7}, {68,  25, -54}, {62, -19,  -8}, {72,0,0}, {52,0,0}, { 49, 22, -76}, {-2,  9, -5}},
+	{SOLTAR_AGARRE, { 1,-43,6}, {64,22,-50}, {56,-17,-7}, {68,0,0}, {46,0,0}, { 45,18,-67}, {-2,7,-4}},
+	{FIN,     {  0,   0,   0}, { 0,   0,   0}, { 0,   0,   0}, { 0,0,0}, { 0,0,0}, {  0,  0,   0}, { 0,  0,  0}},
 }
 
 for _, pose in ipairs(poses) do
@@ -29,8 +38,14 @@ local function enTiempo(t, canal)
 		local a, b = poses[i - 1], poses[i]
 		if t <= b[1] then
 			local m = math.clamp((t - a[1]) / (b[1] - a[1]), 0, 1)
-			-- Deja el cruce del impacto casi lineal; suaviza la anticipación y la vuelta al reposo.
-			if i == 2 or i >= 5 then m = m * m * (3 - 2 * m) end
+			-- Deja que el palo acelere al bajar y mantenga velocidad al cruzar la bola.
+			if i == 2 or i >= 7 then
+				m = suave(m)
+			elseif i == 3 then
+				m = 1 - (1 - m) ^ 2
+			elseif i == 4 then
+				m = m ^ 2
+			end
 			return a[canal]:Lerp(b[canal], m)
 		end
 	end
@@ -110,9 +125,17 @@ function SwingGolf.Preparar(personaje, plantilla)
 	-- En R6 la cintura es la raíz: no inclinar las piernas ni la colisión del avatar.
 	conectar(2, "UpperTorso")
 	local hombro = conectar(3, "RightUpperArm", "Right Arm")
-	conectar(4, "LeftUpperArm", "Left Arm")
+	local hombroIzq = conectar(4, "LeftUpperArm", "Left Arm")
 	conectar(5, "RightLowerArm")
-	conectar(6, "LeftLowerArm")
+	local codoIzq = conectar(6, "LeftLowerArm")
+	conectar(8, "Head")
+	local manoIzq = personaje:FindFirstChild("LeftHand") or personaje:FindFirstChild("Left Arm")
+	local referenciaIzq = manoIzq and manoIzq:FindFirstChild("LeftGripAttachment")
+	local palmaIzq = if referenciaIzq and referenciaIzq:IsA("Attachment") then referenciaIzq.Position
+		elseif manoIzq and manoIzq:IsA("BasePart") then Vector3.new(0, -manoIzq.Size.Y * (if manoR6 then 0.43 else 0.12), 0)
+		else Vector3.zero
+	-- Agarre diestro: la mano izquierda va más arriba en el mango.
+	local palmaSuperior = Vector3.new(0, 0.22, 0.04)
 	local estado = {Palo = palo}
 	local activo, destruido = nil, false
 	local puntoCara = (caraRelativa * CFrame.new(0, 0, -cara.Size.Z / 2)).Position
@@ -162,6 +185,50 @@ function SwingGolf.Preparar(personaje, plantilla)
 		end
 	end
 
+	local function marcoJunta(junta, ajustes)
+		local padre, _, c0 = piezas(junta)
+		return padre and (marcoDe(padre, ajustes, 0) * c0)
+	end
+
+	local function guiar(junta, ajustes, desde, hacia, fuerza)
+		local marco = marcoJunta(junta, ajustes)
+		if not marco then return end
+		local a, b = marco:PointToObjectSpace(desde), marco:PointToObjectSpace(hacia)
+		if math.min(a.Magnitude, b.Magnitude) < 0.001 then return end
+		ajustes[junta] = E:Lerp(rotarEntre(a, b), fuerza) * ajustes[junta]
+	end
+
+	local function sostenerConIzquierda(ajustes, fuerza)
+		if not manoIzq or not manoIzq:IsA("BasePart") or not hombroIzq or not ajustes[hombroIzq] then return end
+		local hombroCF = marcoJunta(hombroIzq, ajustes)
+		if not hombroCF then return end
+		local objetivo = (marcoAgarre(ajustes) * ajustes[union]):PointToWorldSpace(palmaSuperior)
+		local palma = marcoDe(manoIzq, ajustes, 0):PointToWorldSpace(palmaIzq)
+		local codoCF = codoIzq and ajustes[codoIzq] and marcoJunta(codoIzq, ajustes)
+		if not codoCF then
+			-- R6: sin articulación de codo. Alinea el brazo sin estirarlo.
+			guiar(hombroIzq, ajustes, palma, objetivo, fuerza)
+			return
+		end
+
+		local centro = hombroCF.Position
+		local brazo = codoCF.Position - centro
+		local largo, antebrazo = brazo.Magnitude, (palma - codoCF.Position).Magnitude
+		local delta = objetivo - centro
+		if math.min(largo, antebrazo, delta.Magnitude) < 0.002 then return end
+		local eje = delta.Unit
+		local distancia = math.clamp(delta.Magnitude, math.abs(largo - antebrazo) + 0.001, largo + antebrazo - 0.001)
+		local avance = (largo * largo + distancia * distancia - antebrazo * antebrazo) / (2 * distancia)
+		local lateral = brazo - eje * brazo:Dot(eje)
+		if lateral.Magnitude < 0.02 then lateral = -hombroCF.RightVector + Vector3.new(0, -1, 0) end
+		lateral -= eje * lateral:Dot(eje)
+		if lateral.Magnitude < 0.001 then lateral = eje:Cross(if math.abs(eje.Y) < 0.9 then Vector3.yAxis else Vector3.xAxis) end
+		local codoObjetivo = centro + eje * avance + lateral.Unit * math.sqrt(math.max(0, largo * largo - avance * avance))
+		guiar(hombroIzq, ajustes, codoCF.Position, codoObjetivo, fuerza)
+		local palmaNueva = marcoDe(manoIzq, ajustes, 0):PointToWorldSpace(palmaIzq)
+		guiar(codoIzq, ajustes, palmaNueva, centro + eje * distancia, fuerza)
+	end
+
 	-- En la demo, la bola empieza donde la pose natural toca con la cara del palo.
 	function estado:PuntoImpacto()
 		local ajustes = {}
@@ -186,8 +253,9 @@ function SwingGolf.Preparar(personaje, plantilla)
 	function estado:Reproducir(blanco, onImpacto)
 		if destruido or activo or humanoid.Health <= 0 then return false end
 		local objetivo = blanco and (blanco.Centro - blanco.Direccion * blanco.Radio)
-		local inicio = if blanco and blanco.YaSalio then 0.12 else 0
-		local sesion = {t = inicio, cruzo = false, antes = {}}
+		local yaSalio = blanco and blanco.YaSalio
+		local inicio = if yaSalio then SUBIDA else 0
+		local sesion = {t = inicio, tiempoVisible = 0, cruzo = false, antes = {}}
 		for junta in pairs(canales) do sesion.antes[junta] = junta.Transform end
 		activo = sesion
 		sesion.conexion = RunService.PreSimulation:Connect(function(dt)
@@ -195,14 +263,16 @@ function SwingGolf.Preparar(personaje, plantilla)
 				detener()
 				return
 			end
-			local t = sesion.t + dt
+			sesion.tiempoVisible += dt
+			local ritmo = if yaSalio and not sesion.cruzo then 2.4 else 1
+			local t = sesion.t + dt * ritmo
 			-- Con FPS bajo, conserva al menos un cuadro en el punto de contacto.
 			local cruza = not sesion.cruzo and t >= IMPACTO
 			if cruza then t = IMPACTO end
 			if t >= FIN then detener(); return end
 			sesion.t = t
 			local ajustes = {}
-			local peso = math.min(1, t / 0.06, (FIN - t) / 0.22)
+			local peso = math.min(suave(sesion.tiempoVisible / 0.075), suave((FIN - t) / 0.22))
 			for junta, canal in pairs(canales) do
 				if junta.Parent then ajustes[junta] = sesion.antes[junta]:Lerp(poseDelMotor(junta, canal, t), peso) end
 			end
@@ -211,6 +281,8 @@ function SwingGolf.Preparar(personaje, plantilla)
 				local fuerza = math.clamp(1 - math.abs(t - IMPACTO) / ventana, 0, 1)
 				if fuerza > 0 and hombro and ajustes[hombro] then apuntar(ajustes, objetivo, fuerza * fuerza * (3 - 2 * fuerza)) end
 			end
+			local pesoAgarre = suave(sesion.tiempoVisible / 0.11) * suave((SOLTAR_AGARRE - t) / 0.12)
+			if pesoAgarre > 0 and ajustes[union] then sostenerConIzquierda(ajustes, pesoAgarre) end
 			for junta, pose in pairs(ajustes) do junta.Transform = pose end
 			if cruza then
 				sesion.cruzo = true
